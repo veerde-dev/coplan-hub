@@ -13,12 +13,15 @@
  *
  * Propriedades opcionais:
  *   DOMINIO_INSTITUCIONAL  padrão: tjma.jus.br
+ *   SOMENTE_INSTITUCIONAL  padrão: SIM – só entram contas Google do domínio institucional.
+ *                          NÃO – contas externas também podem pedir acesso (aprovação do admin).
  *   TOKEN_DE_TESTE ....... só em HOMOLOGACAO: libera o teste de carga (texto longo e secreto)
  *   URL_DA_API ........... só para o teste de carga: o endereço /exec da implantação de homologação
  */
 
 var CONFIG_PADRAO = {
   DOMINIO_INSTITUCIONAL: 'tjma.jus.br',
+  SOMENTE_INSTITUCIONAL: 'SIM',
   ESPERA_TRAVA_MS: 25000,          // quanto uma gravação espera na fila antes de responder OCUPADO
   LINHAS_POR_ABA_DE_LOG: 300000,   // ao passar disso, o log abre uma aba nova no mesmo mês
   CACHE_TOKEN_SEG: 600,            // por quanto tempo um token já conferido fica em cache

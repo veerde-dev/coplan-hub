@@ -9,22 +9,31 @@
  *      - não cadastrada .......... vira um pedido (AGUARDANDO) para o administrador;
  *      - AGUARDANDO ou RECUSADO .. não entra.
  *    Contas @tjma.jus.br e externas seguem a mesma regra: quem decide é o cadastro.
+ * 4. Com SOMENTE_INSTITUCIONAL = SIM (padrão), contas que não são do Google
+ *    Workspace do tribunal são barradas antes do cadastro (nem viram pedido).
+ *    A conferência usa o campo "hd" do token, que o Google só preenche para
+ *    contas gerenciadas pelo domínio, e não apenas o final do e-mail.
  */
 
 function identificarPessoa_(token, cfg) {
   if (!token) throw erroApi_('SESSAO_EXPIRADA', 'Faça login novamente.');
 
-  var email, nome;
+  var email, nome, dominioDaConta;
   if (cfg.AMBIENTE === 'HOMOLOGACAO' && cfg.TOKEN_DE_TESTE && token.indexOf('teste:') === 0) {
     // Só para o teste de carga em homologação: "teste:<TOKEN_DE_TESTE>:<email>"
     var partes = token.split(':');
     if (partes[1] !== cfg.TOKEN_DE_TESTE) throw erroApi_('SESSAO_EXPIRADA', 'Token de teste inválido.');
     email = partes.slice(2).join(':');
     nome = email;
+    dominioDaConta = email.split('@')[1];
   } else {
     var dadosToken = conferirTokenGoogle_(token, cfg);
     email = dadosToken.email;
     nome = dadosToken.name || dadosToken.email;
+    dominioDaConta = dadosToken.hd || '';
+  }
+  if (simNao_(cfg.SOMENTE_INSTITUCIONAL) && dominioDaConta !== cfg.DOMINIO_INSTITUCIONAL) {
+    throw erroApi_('DOMINIO_NAO_PERMITIDO', 'Só contas @' + cfg.DOMINIO_INSTITUCIONAL + ' entram no COPLAN HUB.');
   }
   return buscarPessoaCadastrada_(String(email).toLowerCase(), nome, cfg);
 }

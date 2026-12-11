@@ -88,7 +88,7 @@ export async function telaInicio(raiz) {
         ${pessoa.admin ? html`
           <section class="caixa colunas__lateral">
             <h2 class="titulo-secao">Administração</h2>
-            <div class="par-valor"><span>Acessos externos aguardando aprovação</span><a href="#/admin"><strong>${painel.pendenciasAdmin || 0}</strong></a></div>
+            <div class="par-valor"><span>Pedidos de acesso aguardando</span><a href="#/admin"><strong>${painel.pendenciasAdmin || 0}</strong></a></div>
             <div class="par-valor"><span>Projetos em manutenção</span><strong>${emManutencao.length}</strong></div>
           </section>` : ''}
       </div>

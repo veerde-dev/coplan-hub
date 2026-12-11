@@ -34,7 +34,8 @@
    - `SITUACAO = ATIVO`: entra;
    - e-mail desconhecido: vira um pedido `AGUARDANDO`, que aparece para os administradores em **Administração**;
    - `AGUARDANDO` ou `RECUSADO`: não entra.
-4. Contas **@tjma.jus.br** e **externas** (Gmail, por exemplo) usam o mesmo botão e a mesma regra. Externas só entram depois que um administrador aprova.
+4. **Hoje só entram contas do tribunal** (propriedade `SOMENTE_INSTITUCIONAL = SIM`, o padrão). O backend confere o campo `hd` do token, que o Google só preenche para contas do Google Workspace do domínio `tjma.jus.br`. Uma conta Gmail é barrada com `DOMINIO_NAO_PERMITIDO` e nem vira pedido. No site, `somenteInstitucional: true` em `config.js` ajusta os textos e pede ao Google para sugerir só contas do domínio.
+   Para aceitar contas externas no futuro, mude a propriedade para `NÃO` e `somenteInstitucional` para `false`. As contas externas passam a pedir acesso e só entram depois que um administrador aprova.
 5. Dentro de um projeto, o papel da pessoa vem da aba **VINCULOS** da planilha do projeto. O que cada papel vê vem da aba **PAPEIS**, e o que cada papel pode alterar vem da aba **CAMPOS**. Administradores do HUB entram em todos os projetos como **Gestão**.
 
 ## 3. Concorrência: por que nada se perde

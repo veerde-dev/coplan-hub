@@ -10,11 +10,31 @@
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
+import { CONFIG } from '../../config.js';
+
 // ---------------- Pessoas ----------------
-const PESSOAS = {
-  'demo:gestao': { email: 'gestao.demo@tjma.jus.br', nome: 'Carlos (demonstração)', admin: true, nomeNasPlanilhas: null },
-  'demo:servidor': { email: 'servidora.demo@tjma.jus.br', nome: 'Ana Servidora (demonstração)', admin: false, nomeNasPlanilhas: 'ANA SERVIDORA' },
+// O token da demonstração é "demo:<perfil>:<email>", criado pela tela de entrada.
+// O perfil decide o que a pessoa vê; o e-mail passa pela mesma regra de domínio do sistema real.
+const PERFIS = {
+  gestao: { admin: true, nomeNasPlanilhas: null, vinculo: 'gestao.demo@tjma.jus.br' },
+  servidor: { admin: false, nomeNasPlanilhas: 'ANA SERVIDORA', vinculo: 'servidora.demo@tjma.jus.br' },
 };
+
+function nomeDoEmail(email) {
+  return email.split('@')[0].split(/[._-]+/).filter(Boolean)
+    .map((p) => p[0].toUpperCase() + p.slice(1)).join(' ');
+}
+
+/** Devolve a pessoa ou um erro, com as mesmas regras do backend real. */
+function identificar(token) {
+  const [prefixo, perfil, email] = String(token || '').split(':');
+  if (prefixo !== 'demo' || !PERFIS[perfil] || !email) return { erro: erro('SESSAO_EXPIRADA', 'Faça login novamente.') };
+  if (CONFIG.somenteInstitucional && email.split('@')[1] !== CONFIG.dominioInstitucional) {
+    return { erro: erro('DOMINIO_NAO_PERMITIDO', 'Só contas @' + CONFIG.dominioInstitucional + ' entram no COPLAN HUB.') };
+  }
+  const p = PERFIS[perfil];
+  return { pessoa: { email: p.vinculo, emailReal: email, nome: nomeDoEmail(email), admin: p.admin, nomeNasPlanilhas: p.nomeNasPlanilhas } };
+}
 
 // ---------------- Projetos e configuração ----------------
 const ETIQUETAS_META5 = [
@@ -111,9 +131,10 @@ const DOCUMENTOS = [
 const SETORES = ['COPLAN', 'Gabinete da CGJ', 'NAUJ', 'Secretaria Extraordinária'];
 const TIPOS = ['Portaria', 'Nota técnica', 'Manual', 'Relatório', 'Ata', 'Modelo'];
 
+// Pedidos de acesso: pessoas @tjma.jus.br que entraram pela primeira vez e aguardam liberação.
 const PEDIDOS_EXTERNOS = [
-  { email: 'residente.exemplo@gmail.com', nome: 'Residente – gabinete de juiz', motivo: 'pedido pela Coordenação Meta 1' },
-  { email: 'estagio.exemplo@gmail.com', nome: 'Estagiário(a) – secretaria', motivo: 'pedido pela Coordenação Meta 5' },
+  { email: 'maria.souza@tjma.jus.br', nome: 'Maria Souza', motivo: 'primeiro acesso' },
+  { email: 'joao.lima@tjma.jus.br', nome: 'João Lima', motivo: 'primeiro acesso' },
 ];
 
 // ---------------- Simulações das garantias ----------------
@@ -154,7 +175,7 @@ function horaAgora() {
 }
 
 const ACOES = {
-  'sessao.iniciar': (pessoa) => ok({ pessoa: { email: pessoa.email, nome: pessoa.nome, admin: pessoa.admin } }),
+  'sessao.iniciar': (pessoa) => ok({ pessoa: { email: pessoa.emailReal, nome: pessoa.nome, admin: pessoa.admin } }),
 
   'hub.painel': (pessoa) => ok({
     projetos: projetosDaPessoa(pessoa).map((p) => ({
@@ -259,8 +280,8 @@ const ACOES = {
 
 export async function responderDemo({ acao, token, dados }) {
   await espera(250 + Math.random() * 350);
-  const pessoa = PESSOAS[token];
-  if (!pessoa) return erro('NAO_CADASTRADO', 'Pessoa não cadastrada.');
+  const { pessoa, erro: falha } = identificar(token);
+  if (falha) return falha;
   const funcao = ACOES[acao];
   if (!funcao) return erro('ACAO_DESCONHECIDA', 'Ação desconhecida: ' + acao);
   return funcao(pessoa, dados || {});
