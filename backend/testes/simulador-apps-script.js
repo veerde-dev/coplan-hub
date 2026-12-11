@@ -108,6 +108,7 @@ function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.
         const t = tokens[token];
         if (!t) return { getResponseCode: () => 400, getContentText: () => '{}' };
         const corpo = { aud: clientId, iss: 'https://accounts.google.com', exp: String(Math.floor(Date.now() / 1000) + 3000), email_verified: 'true', email: t.email, name: t.name };
+        if (t.hd) corpo.hd = t.hd;
         return { getResponseCode: () => 200, getContentText: () => JSON.stringify(corpo) };
       },
     },
@@ -137,7 +138,10 @@ function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.
     planilhas,
     propriedades,
     cache,
-    registrarToken(token, email, name) { tokens[token] = { email, name }; },
+    /** hd: domínio do Google Workspace da conta (o Google só envia para contas gerenciadas). */
+    registrarToken(token, email, name, hd) {
+      tokens[token] = { email, name, hd: hd === undefined ? (email.endsWith('@tjma.jus.br') ? 'tjma.jus.br' : '') : hd };
+    },
     ocuparTrava(sim) { travaOcupada = sim; },
     /** Chama a API como o site faria. */
     chamar(acao, token, dados) {

@@ -46,9 +46,25 @@ function montarCenario() {
   return { amb, hub, proj, abaProc };
 }
 
-console.log('\nAutenticação e cadastro');
+console.log('\nSomente contas do tribunal (padrão)');
 {
   const { amb, hub } = montarCenario();
+  const antes = hub.getSheetByName('PESSOAS').getLastRow();
+  const r = amb.chamar('sessao.iniciar', 'tok-externo', {});
+  confere('Gmail -> DOMINIO_NAO_PERMITIDO', r.erro && r.erro.codigo === 'DOMINIO_NAO_PERMITIDO', r);
+  confere('Gmail nem vira pedido de acesso', hub.getSheetByName('PESSOAS').getLastRow() === antes);
+  amb.registrarToken('tok-falso', 'alguem@tjma.jus.br', 'Conta pessoal com e-mail do domínio', '');
+  const f = amb.chamar('sessao.iniciar', 'tok-falso', {});
+  confere('e-mail @tjma.jus.br sem Workspace (sem hd) -> barrado', f.erro && f.erro.codigo === 'DOMINIO_NAO_PERMITIDO', f);
+  amb.registrarToken('tok-novo', 'novo.servidor@tjma.jus.br', 'Novo Servidor');
+  const n = amb.chamar('sessao.iniciar', 'tok-novo', {});
+  confere('conta do tribunal não cadastrada -> pedido AGUARDANDO', n.erro && n.erro.codigo === 'NAO_CADASTRADO' && hub.getSheetByName('PESSOAS').getLastRow() === antes + 1, n);
+}
+
+console.log('\nAutenticação e cadastro (com contas externas liberadas)');
+{
+  const { amb, hub } = montarCenario();
+  amb.propriedades.SOMENTE_INSTITUCIONAL = 'NÃO';
   confere('sem token -> SESSAO_EXPIRADA', amb.chamar('sessao.iniciar', '', {}).erro.codigo === 'SESSAO_EXPIRADA');
   confere('token inválido -> SESSAO_EXPIRADA', amb.chamar('sessao.iniciar', 'falso', {}).erro.codigo === 'SESSAO_EXPIRADA');
   const r = amb.chamar('sessao.iniciar', 'tok-ana', {});

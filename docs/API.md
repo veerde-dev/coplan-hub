@@ -21,6 +21,7 @@ O site envia com `Content-Type: text/plain` para evitar a checagem prévia de CO
 |---|---|---|
 | `SESSAO_EXPIRADA` | token ausente, vencido ou de outro site | pede um token novo ao Google e repete |
 | `NAO_CADASTRADO` | pessoa sem acesso liberado (o pedido é criado) | mostra a mensagem na entrada |
+| `DOMINIO_NAO_PERMITIDO` | conta de fora do @tjma.jus.br (com `SOMENTE_INSTITUCIONAL = SIM`) | mostra a mensagem na entrada |
 | `SEM_PERMISSAO` | papel não permite a ação | mostra a mensagem |
 | `MANUTENCAO` | projeto em manutenção | guarda na fila e tenta depois |
 | `OCUPADO`, `LIMITE_EXECUCOES`, `ERRO_SERVIDOR`, `SEM_CONEXAO` | temporários | guarda na fila e tenta de novo |

@@ -2,8 +2,9 @@
  * TELA DE ENTRADA (#/entrar)
  * ------------------------------------------------------------------
  * - Produção/homologação: botão "Fazer login com o Google".
- *   Contas @tjma.jus.br e contas externas aprovadas usam o mesmo botão.
- * - Modo demonstração: dois botões para entrar com perfis fictícios.
+ * - Modo demonstração: a pessoa digita um e-mail e escolhe um perfil,
+ *   simulando o login com o Google. A mesma regra do sistema real vale:
+ *   com CONFIG.somenteInstitucional, só entram e-mails @tjma.jus.br.
  */
 
 import { html, desenhar } from '../nucleo/html.js';
@@ -13,6 +14,34 @@ import { guardarSessao, encerrarSessao } from '../nucleo/sessao.js';
 import { desenharBotaoGoogle } from '../nucleo/login-google.js';
 import { recuperarFila } from '../nucleo/fila-envio.js';
 import { irPara } from '../nucleo/roteador.js';
+
+const MENSAGENS_DE_ERRO = {
+  NAO_CADASTRADO: 'O seu acesso ainda não foi liberado. O pedido foi enviado aos administradores do COPLAN HUB.',
+  DOMINIO_NAO_PERMITIDO: 'Use a sua conta institucional @' + CONFIG.dominioInstitucional + '. Contas de fora do tribunal não entram no COPLAN HUB.',
+};
+
+function textoDaRegra() {
+  return CONFIG.somenteInstitucional
+    ? html`Entre com a sua conta <strong>@${CONFIG.dominioInstitucional}</strong>. Só contas do tribunal têm acesso.`
+    : html`Use a sua conta <strong>@${CONFIG.dominioInstitucional}</strong>. Contas externas só entram depois de aprovadas por um administrador do HUB.`;
+}
+
+function formularioDemonstracao() {
+  return html`
+    <div class="faixa faixa--info">Modo demonstração: dados fictícios, nada é gravado nas planilhas. O e-mail abaixo simula a conta escolhida no login do Google.</div>
+    <form id="form-demo" style="display:flex;flex-direction:column;gap:12px">
+      <label class="campo">E-mail da conta Google
+        <input name="email" type="email" required autocomplete="off" placeholder="nome.sobrenome@${CONFIG.dominioInstitucional}">
+      </label>
+      <label class="campo">Perfil para a demonstração
+        <select name="perfil">
+          <option value="gestao">Gestão COPLAN (administrador)</option>
+          <option value="servidor">Servidor(a) de secretaria</option>
+        </select>
+      </label>
+      <button class="botao botao--largo" type="submit">Entrar (simulação do login com o Google)</button>
+    </form>`;
+}
 
 export async function telaEntrada(raiz) {
   desenhar(raiz, html`
@@ -25,16 +54,8 @@ export async function telaEntrada(raiz) {
             <h1>COPLAN HUB</h1>
             <p class="pagina__subtitulo">Coordenadoria de Planejamento e Inovação. Documentos dos setores e projetos da Corregedoria num só lugar.</p>
           </div>
-          ${CONFIG.modoDemo ? html`
-            <div class="faixa faixa--info">Modo demonstração: dados fictícios, nada é gravado nas planilhas.</div>
-            <button class="botao botao--largo" type="button" data-perfil="gestao">Entrar como Gestão COPLAN</button>
-            <button class="botao botao--secundario botao--largo" type="button" data-perfil="servidor">Entrar como Servidor(a) de secretaria</button>
-          ` : html`
-            <div class="entrada__botao-google" id="botao-google"></div>
-            <p class="pagina__subtitulo" style="text-align:center;font-size:13px">
-              Use a sua conta <strong>@${CONFIG.dominioInstitucional}</strong>. Contas externas só entram depois de aprovadas por um administrador do HUB.
-            </p>
-          `}
+          ${CONFIG.modoDemo ? formularioDemonstracao() : html`<div class="entrada__botao-google" id="botao-google"></div>`}
+          <p class="pagina__subtitulo" style="text-align:center;font-size:13px">${textoDaRegra()}</p>
           <div id="mensagem-entrada"></div>
         </div>
       </main>
@@ -52,16 +73,15 @@ export async function telaEntrada(raiz) {
       irPara('/inicio');
     } catch (erro) {
       encerrarSessao();
-      const texto = erro.codigo === 'NAO_CADASTRADO'
-        ? 'O seu acesso ainda não foi liberado. Peça a um administrador do COPLAN HUB para cadastrar o seu e-mail.'
-        : 'Não foi possível entrar: ' + erro.message;
-      desenhar(mensagem, html`<div class="faixa faixa--erro">${texto}</div>`);
+      desenhar(mensagem, html`<div class="faixa faixa--erro">${MENSAGENS_DE_ERRO[erro.codigo] || 'Não foi possível entrar: ' + erro.message}</div>`);
     }
   }
 
   if (CONFIG.modoDemo) {
-    raiz.querySelectorAll('[data-perfil]').forEach((botao) => {
-      botao.addEventListener('click', () => entrarComToken('demo:' + botao.dataset.perfil));
+    raiz.querySelector('#form-demo').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const { email, perfil } = Object.fromEntries(new FormData(e.target).entries());
+      entrarComToken('demo:' + perfil + ':' + email.trim().toLowerCase());
     });
   } else {
     try {

@@ -45,6 +45,8 @@ export const CONFIG = Object.freeze({
   ambiente,
   modoDemo: !AMBIENTES[ambiente].API_URL,
   dominioInstitucional: 'tjma.jus.br',
+  // true = só entram contas @tjma.jus.br (o backend confere de novo; isto só ajusta as telas).
+  somenteInstitucional: true,
   // Quanto tempo esperar entre as novas tentativas de envio (em segundos).
   esperasDeNovaTentativa: [1, 2, 4, 8, 15, 30],
 });

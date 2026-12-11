@@ -33,6 +33,8 @@ async function iniciar() {
       client_id: CONFIG.GOOGLE_CLIENT_ID,
       callback: (resposta) => aoReceberToken && aoReceberToken(resposta.credential),
       auto_select: true,
+      // Sugere ao Google mostrar só contas do domínio. Quem garante a regra é o backend.
+      ...(CONFIG.somenteInstitucional ? { hd: CONFIG.dominioInstitucional } : {}),
       use_fedcm_for_prompt: true,
     });
     iniciado = true;

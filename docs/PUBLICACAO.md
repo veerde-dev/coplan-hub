@@ -28,9 +28,9 @@ Enquanto `API_URL` estiver vazio em `site/config.js`, o site funciona em **modo 
 
 1. Acesse <https://console.cloud.google.com/> com a conta institucional e crie um projeto (ex.: `coplan-hub`).
 2. Em **APIs e serviços › Tela de consentimento OAuth**:
-   - **Tipo de usuário: Externo** se contas de fora do @tjma.jus.br forem entrar. Use **Interno** só se todos forem do domínio;
+   - **Tipo de usuário: Interno**: hoje só entram contas @tjma.jus.br. Use **Externo** só se um dia o portal aceitar contas de fora (veja `SOMENTE_INSTITUCIONAL`);
    - escopos: só os básicos (`openid`, `email`, `profile`). Com eles, não é preciso verificação do Google;
-   - publique o app ("Em produção"). No modo "Teste", só os e-mails listados como testadores conseguem entrar.
+   - com o tipo Externo, publique o app ("Em produção"): no modo "Teste", só os e-mails listados como testadores conseguem entrar.
 3. Em **APIs e serviços › Credenciais › Criar credenciais › ID do cliente OAuth**:
    - tipo: **Aplicativo da Web**;
    - **Origens JavaScript autorizadas**: `https://<conta>.github.io`, o domínio próprio (se houver) e `http://localhost:8000` (para testar no computador);
@@ -50,6 +50,7 @@ Repita para **homologação** e para **produção**:
    | `AMBIENTE` | `HOMOLOGACAO` ou `PRODUCAO` |
    | `GOOGLE_CLIENT_ID` | o ID do cliente da parte 2 |
    | `TOKEN_DE_TESTE` | só em homologação: um texto longo qualquer, para o teste de carga |
+   | `SOMENTE_INSTITUCIONAL` | opcional: `SIM` (padrão, só contas @tjma.jus.br) ou `NÃO` |
 
 4. No seu computador (uma vez só):
    ```
