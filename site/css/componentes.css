@@ -1,0 +1,155 @@
+/* =====================================================================
+   COMPONENTES: peças reaproveitadas em várias telas
+   (cartões, botões, etiquetas, tabelas, formulários, avisos)
+   ===================================================================== */
+
+/* ---------- Caixa / cartão ---------- */
+.caixa {
+  background: var(--branco); border: 1px solid var(--linha); border-radius: 12px;
+  padding: 18px; display: flex; flex-direction: column; gap: 12px;
+}
+.cartao-projeto { gap: 12px; }
+.cartao-projeto__topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cartao-projeto__nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 17px; }
+.cartao-projeto__publico { font-size: 13px; color: var(--texto-suave); }
+.cartao-projeto__rodape {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  border-top: 1px solid var(--linha); padding-top: 12px; margin-top: auto;
+}
+.mini-numeros { display: flex; gap: 18px; }
+.mini-numeros strong { display: block; font-family: var(--fonte-titulo); font-size: 22px; color: var(--verde); }
+.mini-numeros span { font-size: 12px; color: var(--texto-suave); }
+
+/* ---------- Indicadores (KPI) ---------- */
+.indicador {
+  border-radius: var(--raio); padding: 14px 16px; color: var(--branco);
+  border-bottom: 4px solid var(--ouro); background: var(--verde);
+}
+.indicador strong { display: block; font-family: var(--fonte-titulo); font-size: 26px; }
+.indicador span { font-size: 12px; }
+.indicador--escuro { background: var(--verde-escuro); }
+.indicador--azul { background: var(--azul); }
+.indicador--marrom { background: #4a3a22; }
+.indicador--vermelho { background: var(--perigo); }
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+  border-radius: 8px; padding: 11px 16px; border: 1px solid var(--verde);
+  background: var(--verde); color: var(--branco); min-height: 44px;
+}
+.botao:hover { background: var(--verde-escuro); color: var(--branco); }
+.botao:disabled { opacity: .55; cursor: not-allowed; }
+.botao--secundario { background: var(--branco); color: var(--verde); }
+.botao--secundario:hover { background: var(--verde-fundo); color: var(--verde-escuro); }
+.botao--perigo { background: var(--perigo); border-color: var(--perigo); }
+.botao--pequeno { font-size: 13px; padding: 8px 12px; min-height: 36px; }
+.botao--largo { width: 100%; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pilula {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--borda-campo);
+  background: var(--branco); color: var(--texto); min-height: 40px;
+}
+.pilula[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: var(--branco); }
+
+.alternador { display: inline-flex; gap: 4px; background: var(--fundo); border-radius: 999px; padding: 4px; }
+.alternador button {
+  font: inherit; font-size: 12px; font-weight: 700; border: none; cursor: pointer;
+  border-radius: 999px; padding: 8px 12px; background: transparent; color: #4c5751;
+}
+.alternador button[aria-pressed="true"][data-valor="ATIVO"] { background: var(--verde); color: var(--branco); }
+.alternador button[aria-pressed="true"][data-valor="SOMENTE_LEITURA"] { background: var(--ouro-escuro); color: var(--branco); }
+.alternador button[aria-pressed="true"][data-valor="BLOQUEADO"] { background: var(--perigo); color: var(--branco); }
+
+/* ---------- Etiquetas (chips) ---------- */
+.etiqueta {
+  display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px;
+  padding: 4px 8px; white-space: nowrap; background: #eef0ef; color: #4c5751;
+}
+.etiqueta--verde { background: #d7eedd; color: #0f4d24; }
+.etiqueta--roxa { background: var(--roxo-fundo); color: var(--roxo); }
+.etiqueta--andamento { background: var(--ouro-fundo); color: #6b5300; }
+.etiqueta--azul { background: var(--azul-fundo); color: var(--azul); }
+.etiqueta--papel { background: var(--verde-fundo); color: var(--verde-escuro); border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+.etiqueta--redonda { border-radius: 999px; padding: 5px 10px; font-size: 12px; }
+
+/* ---------- Faixas de aviso ---------- */
+.faixa { border-radius: var(--raio); padding: 12px 16px; font-size: 14px; border: 1px solid; }
+.faixa--atencao { background: var(--ouro-fundo); border-color: #e6cf7a; color: #4d3b00; }
+.faixa--sucesso { background: var(--verde-fundo); border-color: #a9d1b5; color: #0f4d24; }
+.faixa--erro { background: var(--perigo-fundo); border-color: #e7a59d; color: #7a1a10; }
+.faixa--info { background: var(--azul-fundo); border-color: #b5c9ea; color: #17447f; }
+
+/* ---------- Tabelas ---------- */
+.tabela-rolagem { overflow-x: auto; border: 1px solid var(--linha); border-radius: 8px; }
+.tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.tabela th {
+  background: var(--verde); color: var(--branco); text-align: left;
+  font-family: var(--fonte-titulo); font-size: 12px; padding: 10px 12px; white-space: nowrap;
+}
+.tabela td { padding: 10px 12px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+.tabela tbody tr:nth-child(even) td { background: #f7faf8; }
+.tabela tbody tr:last-child td { border-bottom: none; }
+.tabela tr.selecionada td { background: var(--ouro-fundo); }
+.tabela .vazio { text-align: center; color: var(--texto-suave); padding: 28px; }
+.link-botao {
+  background: none; border: none; padding: 4px 0; font: inherit; font-weight: 700;
+  color: var(--verde); text-decoration: underline; cursor: pointer; text-align: left;
+}
+
+/* ---------- Formulários ---------- */
+.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.campo input, .campo select, .campo textarea, .entrada-busca {
+  font: inherit; font-size: 14px; font-weight: 400; padding: 10px 12px;
+  border: 1px solid var(--borda-campo); border-radius: 8px; background: var(--branco); color: var(--texto);
+  width: 100%;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus, .entrada-busca:focus {
+  outline: 2px solid var(--verde-claro); outline-offset: 1px;
+}
+.campo small { font-weight: 400; color: var(--texto-suave); }
+.marcar { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* ---------- Linhas de lista simples ---------- */
+.linha-lista {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha);
+}
+.linha-lista:last-child { border-bottom: none; }
+.linha-lista__icone {
+  width: 38px; height: 38px; border-radius: 8px; background: var(--verde-fundo); color: var(--verde);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none;
+}
+.linha-lista__texto { flex: 1; min-width: 0; }
+.linha-lista__texto small { display: block; color: var(--texto-suave); font-size: 12px; }
+.par-valor { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+.par-valor:last-child { border-bottom: none; }
+
+/* ---------- Situação do envio (canto do cabeçalho do projeto) ---------- */
+.situacao-envio { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 14px; background: var(--branco); color: var(--verde-escuro); }
+.situacao-envio--pendente { background: var(--ouro-fundo); color: #6b5300; }
+.situacao-envio--conflito { background: var(--perigo-fundo); color: #8c1d12; }
+
+/* ---------- Avisos flutuantes (avisos.js) ---------- */
+.avisos { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 50; max-width: min(420px, calc(100vw - 32px)); }
+.aviso {
+  background: var(--texto); color: var(--branco); border-radius: 8px; padding: 12px 14px;
+  font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+.aviso--erro { background: var(--perigo); }
+.aviso--sucesso { background: var(--verde-escuro); }
+
+/* ---------- Tela de entrada ---------- */
+.entrada { min-height: 100vh; display: flex; flex-direction: column; }
+.entrada__faixa { height: 10px; background: var(--verde); border-bottom: 4px solid var(--ouro); }
+.entrada__centro { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.entrada__cartao {
+  width: 100%; max-width: 460px; background: var(--branco); border: 1px solid var(--linha);
+  border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 18px;
+}
+.entrada__logo { width: 210px; height: auto; align-self: center; }
+.entrada__botao-google { display: flex; justify-content: center; min-height: 44px; }
+.divisor { display: flex; align-items: center; gap: 10px; color: var(--texto-suave); font-size: 12px; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--linha); }

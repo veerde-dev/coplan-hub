@@ -1,0 +1,10 @@
+{
+  "homologacao": {
+    "scriptId": "COLE_AQUI_O_ID_DO_PROJETO_APPS_SCRIPT_DE_HOMOLOGACAO",
+    "deploymentId": "COLE_AQUI_DEPOIS_DA_PRIMEIRA_PUBLICACAO"
+  },
+  "producao": {
+    "scriptId": "COLE_AQUI_O_ID_DO_PROJETO_APPS_SCRIPT_DE_PRODUCAO",
+    "deploymentId": "COLE_AQUI_DEPOIS_DA_PRIMEIRA_PUBLICACAO"
+  }
+}

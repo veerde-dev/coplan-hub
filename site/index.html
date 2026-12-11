@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COPLAN HUB – Corregedoria Geral da Justiça do Maranhão</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+
+  <!-- Fontes da identidade visual da CGJ-MA -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+
+  <!-- Login com Google (Google Identity Services). Só é usado fora do modo demonstração. -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <p class="carregando">Carregando o COPLAN HUB…</p>
+  </div>
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+  <!-- Ponto de entrada. Tudo o mais é carregado a partir daqui (módulos ES, sem etapa de build). -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

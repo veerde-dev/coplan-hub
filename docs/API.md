@@ -1,0 +1,92 @@
+# API do COPLAN HUB
+
+Um único endereço (`.../exec`), sempre com `POST` e corpo em texto JSON:
+
+```json
+{ "acao": "projeto.salvar", "token": "<token do Google>", "dados": { } }
+```
+
+Resposta:
+
+```json
+{ "ok": true,  "dados": { } }
+{ "ok": false, "erro": { "codigo": "CONFLITO", "mensagem": "..." } }
+```
+
+O site envia com `Content-Type: text/plain` para evitar a checagem prévia de CORS, que o Apps Script não responde.
+
+## Códigos de erro
+
+| Código | Significado | O que o site faz |
+|---|---|---|
+| `SESSAO_EXPIRADA` | token ausente, vencido ou de outro site | pede um token novo ao Google e repete |
+| `NAO_CADASTRADO` | pessoa sem acesso liberado (o pedido é criado) | mostra a mensagem na entrada |
+| `SEM_PERMISSAO` | papel não permite a ação | mostra a mensagem |
+| `MANUTENCAO` | projeto em manutenção | guarda na fila e tenta depois |
+| `OCUPADO`, `LIMITE_EXECUCOES`, `ERRO_SERVIDOR`, `SEM_CONEXAO` | temporários | guarda na fila e tenta de novo |
+| `DADOS_INVALIDOS`, `CONFIGURACAO`, `ACAO_DESCONHECIDA` | erro de uso ou de configuração | mostra a mensagem |
+
+## Ações
+
+### `sessao.iniciar`
+Entrada: nada. Saída: `{ pessoa: { email, nome, admin, setor } }`.
+
+### `hub.painel`
+Saída:
+- `projetos`: `[{ codigo, nome, publico, situacao, mensagem, papel, numeros: [{ valor, rotulo }] }]`, só os projetos da pessoa;
+- `documentosRecentes`: os 5 mais recentes que ela pode ver;
+- `pendenciasAdmin`: número de pedidos de acesso (só para administradores).
+
+### `documentos.listar`
+Saída: `{ documentos: [{ id, titulo, setor, tipo, data, link, visibilidade, alvo, versao, vigente }], setores: [], tipos: [] }`.
+
+### `documentos.salvar` (administradores)
+Entrada: `{ documento: { titulo, setor, tipo, data, link, visibilidade, alvo?, versao?, palavrasChave? } }`. O `link` precisa começar com `https://`.
+
+### `projeto.abrir`
+Entrada: `{ projeto: "META5" }`.
+Saída:
+
+```js
+{
+  projeto: { codigo, nome, situacao, mensagem },
+  papel, papelRotulo, podeEditar,
+  colunasTabela: ["PROCESSO", "UNIDADE", "CLASSE", "FASE-PROCESSO"],
+  colunaFase: "FASE-PROCESSO",
+  campos: [{ coluna, rotulo, tipo, opcoes, ajuda }],   // só os que o papel edita
+  etiquetas: [{ valor, categoria }],                    // VERDE, ROXA, ANDAMENTO
+  processos: [{ ID, VERSAO, ATUALIZADO_POR, ...colunas }]  // só a carteira da pessoa
+}
+```
+
+### `projeto.salvar`
+Entrada:
+
+```js
+{ projeto: "META5",
+  alteracoes: [{ idEnvio: "uuid", id: "M5-00012", versao: 3, campos: { "FASE-PROCESSO": "BAIXA DEFINITIVA" } }] }
+```
+
+Saída: `{ resultados: [{ idEnvio, situacao, versao?, atual?, motivo? }] }`, um por alteração:
+- `OK`: gravado; `versao` é a nova versão;
+- `CONFLITO`: outra pessoa gravou antes; `atual` traz os valores atuais, quem gravou e quando;
+- `RECUSADO`: campo não permitido, valor fora da lista, data inválida, processo fora da carteira ou não encontrado (`motivo`).
+
+No máximo 200 alterações por envio.
+
+### `admin.painel` (administradores)
+Saída: `{ projetos: [{ codigo, nome, situacao, mensagem, responsavel, pessoas, linkPlanilha }], pendentes: [{ email, nome, motivo }], totais: { pessoas, externos } }`.
+
+### `admin.manutencao` (administradores)
+Entrada: `{ projeto, situacao: "ATIVO" | "SOMENTE_LEITURA" | "BLOQUEADO" | "EM_PREPARACAO", mensagem? }`.
+
+### `admin.decidirAcesso` (administradores)
+Entrada: `{ email, aprovar: true | false }`.
+
+## Como criar uma ação nova
+
+1. Escreva a função no arquivo do assunto em `backend/src/`, com a assinatura `function acaoAlgo_(pessoa, dados, cfg)`.
+2. Registre-a em `acoes_()` (`backend/src/01_Api.js`).
+3. Acrescente um teste em `backend/testes/testar-backend.js`.
+4. Se o modo demonstração precisar dela, acrescente-a em `site/js/demo/servidor-demo.js`.
+5. Documente-a aqui.

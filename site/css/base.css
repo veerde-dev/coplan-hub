@@ -1,0 +1,117 @@
+/* =====================================================================
+   BASE: cores, tipografia e estrutura da página
+   Identidade visual da Corregedoria Geral da Justiça do Maranhão.
+   Para mudar uma cor no portal inteiro, mude a variável aqui.
+   ===================================================================== */
+
+:root {
+  /* Cores institucionais */
+  --verde: #006e32;
+  --verde-escuro: #125428;
+  --verde-claro: #2b9749;
+  --verde-fundo: #eaf3ed;
+  --ouro: #cca100;
+  --ouro-escuro: #8a6d00;
+  --ouro-fundo: #fcf3d4;
+
+  /* Neutros */
+  --fundo: #f3f6f4;
+  --branco: #ffffff;
+  --linha: #dfe7e2;
+  --borda-campo: #c9d6ce;
+  --texto: #1d2b22;
+  --texto-suave: #5f6b64;
+
+  /* Estados */
+  --perigo: #a3271b;
+  --perigo-fundo: #fdecea;
+  --roxo: #4f2a78;
+  --roxo-fundo: #ece3f5;
+  --azul: #1f5fb4;
+  --azul-fundo: #e3ecf8;
+
+  /* Tipografia */
+  --fonte-titulo: 'Raleway', system-ui, sans-serif;
+  --fonte-texto: 'Open Sans', system-ui, sans-serif;
+
+  /* Medidas */
+  --raio: 10px;
+  --largura-maxima: 1320px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+a { color: var(--verde); }
+a:hover { color: var(--verde-escuro); }
+
+h1, h2, h3 { font-family: var(--fonte-titulo); color: var(--verde); margin: 0; }
+h1 { font-size: 30px; }
+h2 { font-size: 20px; color: var(--verde-escuro); }
+
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.carregando { padding: 48px; text-align: center; color: var(--texto-suave); }
+
+/* ---------- Cabeçalho (componentes/cabecalho.js) ---------- */
+.cabecalho { background: var(--verde); color: var(--branco); }
+.cabecalho__faixa { height: 4px; background: var(--ouro); }
+.cabecalho__conteudo {
+  max-width: var(--largura-maxima); margin: 0 auto; padding: 12px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+.cabecalho__marca { display: flex; align-items: center; gap: 12px; color: var(--branco); text-decoration: none; }
+.cabecalho__marca:hover { color: var(--branco); }
+.cabecalho__marca img { height: 40px; width: auto; }
+.cabecalho__nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 19px; line-height: 1.1; }
+.cabecalho__orgao { font-size: 12px; color: #dcebe1; }
+.cabecalho__menu { display: flex; flex-wrap: wrap; gap: 4px; }
+.cabecalho__menu a {
+  color: var(--branco); text-decoration: none; font-weight: 600; font-size: 14px;
+  padding: 10px 14px; border-radius: 6px;
+}
+.cabecalho__menu a:hover, .cabecalho__menu a[aria-current="page"] { background: var(--verde-escuro); }
+.cabecalho__pessoa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.cabecalho__iniciais {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--ouro); color: var(--texto);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;
+}
+.cabecalho__pessoa small { display: block; color: #dcebe1; font-size: 12px; }
+@media (max-width: 600px) { .cabecalho__identificacao small { display: none; } }
+.cabecalho__sair {
+  background: transparent; border: 1px solid #7fb894; color: var(--branco);
+  border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer;
+}
+.selo-ambiente {
+  background: var(--ouro); color: var(--texto); font-weight: 700; font-size: 12px;
+  border-radius: 999px; padding: 4px 10px; letter-spacing: .04em;
+}
+
+/* ---------- Corpo das telas ---------- */
+.pagina {
+  max-width: var(--largura-maxima); margin: 0 auto; padding: 28px 24px 56px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.pagina__topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.pagina__subtitulo { margin: 4px 0 0; color: var(--texto-suave); }
+.trilha { font-size: 13px; color: var(--texto-suave); margin-bottom: 4px; }
+
+.colunas { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.colunas__principal { flex: 999 1 560px; min-width: 0; }
+.colunas__lateral { flex: 1 1 340px; }
+
+.grade-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.grade-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+.titulo-secao { border-left: 5px solid var(--ouro); padding-left: 10px; }

@@ -1,0 +1,75 @@
+# Publica o site no GitHub Pages.
+#   - branch main     -> produção   (raiz do site)
+#   - branch homolog  -> homologação (pasta /homolog/ do mesmo site)
+# Qualquer push numa das duas republica as duas versões juntas.
+# Antes de publicar, roda os testes do backend: se algum falhar, nada é publicado.
+#
+# Configuração única no GitHub: Settings > Pages > Source: "GitHub Actions".
+
+name: Publicar site
+
+on:
+  push:
+    branches: [main, homolog]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes do backend
+        run: node backend/testes/testar-backend.js
+
+  montar:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar a versão de produção (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: producao
+
+      - name: Baixar a versão de homologação (homolog)
+        uses: actions/checkout@v4
+        continue-on-error: true   # enquanto a branch homolog não existir
+        with:
+          ref: homolog
+          path: homologacao
+
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp -r producao/site/. _site/
+          if [ -d homologacao/site ]; then
+            mkdir -p _site/homolog
+            cp -r homologacao/site/. _site/homolog/
+          fi
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v4

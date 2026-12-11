@@ -1,0 +1,7 @@
+# Credenciais e configurações locais do clasp (nunca vão para o GitHub)
+.clasprc.json
+backend/.clasp.json
+backend/ambientes.json
+node_modules/
+.DS_Store
+Thumbs.db
