@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * Cada tela tem um endereço depois do "#", por exemplo:
  *   #/inicio   #/documentos   #/projeto/META5   #/admin
- * Usar o "#" permite hospedar em qualquer serviço de site estático (Cloudflare Pages) sem configuração de servidor.
+ * Usar o "#" permite hospedar em qualquer serviço de site estático (Cloudflare) sem configuração de servidor.
  *
  * Uso (em app.js):
  *   rota('/projeto/:codigo', telaProjeto)

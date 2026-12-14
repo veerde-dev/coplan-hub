@@ -1,0 +1,14 @@
+// Publicação do site no Cloudflare Workers (só arquivos estáticos, sem código no servidor).
+// Ligado ao GitHub pelo Workers Builds:
+//   branch main    -> produção    https://coplan-hub.<subdominio>.workers.dev
+//   branch homolog -> homologação https://homolog-coplan-hub.<subdominio>.workers.dev
+// Veja docs/PUBLICACAO.md.
+{
+  "name": "coplan-hub",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

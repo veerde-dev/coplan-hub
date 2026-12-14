@@ -1,5 +1,5 @@
 # Roda os testes do backend a cada push e pull request.
-# (O site é publicado pelo Cloudflare Pages, ligado direto ao GitHub: veja docs/PUBLICACAO.md.)
+# (O site é publicado pelo Cloudflare, ligado direto ao GitHub: veja docs/PUBLICACAO.md.)
 name: Testes
 
 on:

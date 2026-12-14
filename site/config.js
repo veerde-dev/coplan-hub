@@ -3,17 +3,19 @@
  * ------------------------------------------------------------------
  * Este é o ÚNICO arquivo que muda entre homologação e produção.
  *
- * O site é publicado no Cloudflare Pages, direto do GitHub:
- * - branch main    -> produção    (https://<projeto>.pages.dev ou o domínio próprio)
- * - branch homolog -> homologação (https://homolog.<projeto>.pages.dev)
+ * O site é publicado no Cloudflare Workers, direto do GitHub (wrangler.jsonc):
+ * - branch main    -> produção    (https://coplan-hub.<subdominio>.workers.dev ou o domínio próprio)
+ * - branch homolog -> homologação (https://homolog-coplan-hub.<subdominio>.workers.dev)
  * O ambiente é escolhido automaticamente pelo endereço. Qualquer outra
- * prévia do Cloudflare (<algo>.<projeto>.pages.dev) também conta como homologação.
+ * prévia do Cloudflare (<algo>-coplan-hub.…workers.dev) também conta como homologação.
  *
  * API_URL ............ endereço da implantação do Apps Script (termina em /exec).
  *                      Vazio = MODO DEMONSTRAÇÃO (dados fictícios, nada é gravado).
  * GOOGLE_CLIENT_ID ... ID do cliente OAuth "Aplicativo da Web" criado no Google Cloud
  *                      (veja docs/PUBLICACAO.md). Não é segredo: pode ficar no código.
  */
+
+const NOME_DO_SITE = 'coplan-hub';   // o "name" do wrangler.jsonc
 
 const AMBIENTES = {
   producao: {
@@ -36,10 +38,10 @@ const AMBIENTES = {
 function descobrirAmbiente() {
   const { hostname, pathname } = window.location;
   if (hostname === 'localhost' || hostname === '127.0.0.1') return 'desenvolvimento';
-  if (hostname.startsWith('homolog.')) return 'homologacao';
-  // prévias do Cloudflare: <branch ou código>.<projeto>.pages.dev
-  if (hostname.endsWith('.pages.dev') && hostname.split('.').length > 3) return 'homologacao';
-  if (pathname.includes('/homolog/')) return 'homologacao';   // compatibilidade com a pasta /homolog/
+  if (hostname.startsWith('homolog-') || hostname.startsWith('homolog.')) return 'homologacao';
+  // prévias do Cloudflare: <branch ou código>-coplan-hub.<subdominio>.workers.dev
+  if (hostname.endsWith('.workers.dev') && !hostname.startsWith(NOME_DO_SITE + '.')) return 'homologacao';
+  if (pathname.includes('/homolog/')) return 'homologacao';
   return 'producao';
 }
 

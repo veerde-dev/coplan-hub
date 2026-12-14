@@ -13,13 +13,13 @@ As planilhas do Google continuam sendo o banco de dados. O portal resolve o prob
 ## Como as peças se encaixam
 
 ```
- Navegador ──► Site (Cloudflare Pages) ──► API (Apps Script) ──► Planilhas do Google
+ Navegador ──► Site (Cloudflare) ──► API (Apps Script) ──► Planilhas do Google
                pasta site/              pasta backend/        HUB + uma por projeto
 ```
 
 | Pasta | O que é | Onde roda |
 |---|---|---|
-| `site/` | As telas: HTML, CSS e JavaScript em módulos, **sem etapa de build**. | Cloudflare Pages |
+| `site/` | As telas: HTML, CSS e JavaScript em módulos, **sem etapa de build**. | Cloudflare |
 | `backend/src/` | A API: login, permissões, leitura e gravação nas planilhas. | Apps Script (enviado com o `clasp`) |
 | `backend/testes/` | Testes do backend com um simulador do Apps Script. | Computador / GitHub Actions (a cada push) |
 | `docs/` | Arquitetura, API, publicação e como conectar um projeto. | — |
@@ -31,8 +31,8 @@ Mapa do backend: os arquivos `backend/src/00_…` a `10_…` estão em ordem de 
 
 | Ambiente | Site | Branch do Git | Backend |
 |---|---|---|---|
-| **Produção** | `https://coplan-hub.pages.dev` (ou domínio próprio) | `main` | projeto Apps Script de produção + planilhas de produção |
-| **Homologação** | `https://homolog.coplan-hub.pages.dev` | `homolog` | projeto Apps Script de homologação + planilhas de teste |
+| **Produção** | `https://coplan-hub.<subdominio>.workers.dev` (ou domínio próprio) | `main` | projeto Apps Script de produção + planilhas de produção |
+| **Homologação** | `https://homolog-coplan-hub.<subdominio>.workers.dev` | `homolog` | projeto Apps Script de homologação + planilhas de teste |
 | **Demonstração** | qualquer um dos dois enquanto `API_URL` estiver vazio | — | dados fictícios no próprio navegador |
 
 O site descobre o ambiente pelo endereço. Os endereços da API de cada ambiente ficam em `site/config.js`.
@@ -41,7 +41,7 @@ O site descobre o ambiente pelo endereço. Os endereços da API de cada ambiente
 
 1. Crie uma branch a partir de `homolog` para cada mudança (`git checkout -b ajuste-filtros homolog`).
 2. Abra um *pull request* para `homolog`. Ao juntar, o Cloudflare publica a homologação sozinho.
-3. Teste em `homolog.coplan-hub.pages.dev`. Se o backend mudou, rode `backend/PUBLICAR_HOMOLOGACAO.bat`.
+3. Teste no endereço de homologação. Se o backend mudou, rode `backend/PUBLICAR_HOMOLOGACAO.bat`.
 4. Aprovado: *pull request* de `homolog` para `main`. A produção é publicada sozinha.
    Se o backend mudou, rode `backend/PUBLICAR_PRODUCAO.bat`.
 

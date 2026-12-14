@@ -1,7 +1,7 @@
 /**
  * PORTA DE ENTRADA DA API
  * ------------------------------------------------------------------
- * O site (Cloudflare Pages) envia um POST com:
+ * O site (Cloudflare) envia um POST com:
  *   { acao: 'projeto.salvar', token: '<token do Google>', dados: {...} }
  * e recebe:
  *   { ok: true, dados: {...} }   ou   { ok: false, erro: { codigo, mensagem } }

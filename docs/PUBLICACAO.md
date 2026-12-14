@@ -10,25 +10,25 @@ Faça primeiro em **homologação** e só depois repita em **produção**.
 
 ---
 
-## 1. Site no Cloudflare Pages
+## 1. Site no Cloudflare (Workers com arquivos estáticos)
 
-O código fica no GitHub (`veerde-dev/coplan-hub`), e o Cloudflare publica o site sozinho a cada *push*.
+O código fica no GitHub (`veerde-dev/coplan-hub`). O arquivo `wrangler.jsonc` da raiz diz ao Cloudflare para publicar a pasta `site/`, e o Cloudflare publica sozinho a cada *push*.
 
-1. Crie uma conta gratuita em <https://dash.cloudflare.com/> (pode ser com o mesmo e-mail do GitHub).
-2. Vá em **Workers & Pages › Create › Pages › Connect to Git** e autorize o Cloudflare a ver o repositório `coplan-hub`.
-3. Configure:
+1. No painel do Cloudflare, vá em **Workers & Pages › Create › Workers › Import a repository**.
+2. Conecte o GitHub e escolha a conta `veerde-dev` e o repositório `coplan-hub`. Se a conta não aparecer, autorize o app do Cloudflare nela.
+3. Confira os campos:
 
    | Campo | Valor |
    |---|---|
-   | Project name | `coplan-hub` (vira `coplan-hub.pages.dev`; se o nome estiver ocupado, o Cloudflare sugere outro) |
+   | Project name | `coplan-hub` (igual ao `name` do `wrangler.jsonc`) |
    | Production branch | `main` |
-   | Framework preset | `None` |
    | Build command | deixe vazio |
-   | Build output directory | `site` |
+   | Deploy command | `npx wrangler deploy` (o padrão) |
+   | Path / Root directory | deixe vazio (raiz do repositório) |
 
-4. Clique em **Save and Deploy**. Em cerca de 1 minuto, a produção está em `https://coplan-hub.pages.dev`.
-5. Para a homologação ter endereço fixo, abra **Settings › Builds & deployments › Branch control** e marque **Preview branches: Custom branches** com `homolog`. Cada *push* em `homolog` publica em `https://homolog.coplan-hub.pages.dev`.
-6. **(Opcional) Domínio próprio:** em **Custom domains**, adicione o domínio e siga as instruções de DNS que o Cloudflare mostrar.
+4. Clique em **Deploy**. Em cerca de 1 minuto, a produção está em `https://coplan-hub.<subdominio>.workers.dev`.
+5. Homologação: no Worker, abra **Settings › Builds**, ligue **Builds for non-production branches** (*Preview builds*) e mantenha o comando de prévia padrão (`npx wrangler preview`). Cada *push* em `homolog` publica em `https://homolog-coplan-hub.<subdominio>.workers.dev`.
+6. **(Opcional) Domínio próprio:** em **Settings › Domains & Routes › Add › Custom domain**.
 
 O site descobre sozinho em que ambiente está, pelo endereço (veja `site/config.js`). Enquanto `API_URL` estiver vazio, ele funciona em **modo demonstração**. Os testes do backend rodam no GitHub Actions a cada *push* (aba **Actions**).
 
@@ -41,7 +41,7 @@ O site descobre sozinho em que ambiente está, pelo endereço (veja `site/config
    - com o tipo Externo, publique o app ("Em produção"): no modo "Teste", só os e-mails listados como testadores conseguem entrar.
 3. Em **APIs e serviços › Credenciais › Criar credenciais › ID do cliente OAuth**:
    - tipo: **Aplicativo da Web**;
-   - **Origens JavaScript autorizadas**: `https://coplan-hub.pages.dev`, `https://homolog.coplan-hub.pages.dev`, o domínio próprio (se houver) e `http://localhost:8000` (para testar no computador);
+   - **Origens JavaScript autorizadas**: `https://coplan-hub.<subdominio>.workers.dev`, `https://homolog-coplan-hub.<subdominio>.workers.dev`, o domínio próprio (se houver) e `http://localhost:8000` (para testar no computador);
    - não precisa de URI de redirecionamento.
 4. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele é o mesmo para homologação e produção.
 
@@ -85,7 +85,7 @@ Repita para **homologação** e para **produção**:
      GOOGLE_CLIENT_ID: '<id>.apps.googleusercontent.com',
    },
    ```
-2. Faça *commit* na branch `homolog` e *push*. Em cerca de 1 minuto, `https://homolog.coplan-hub.pages.dev` está ligado às planilhas de homologação.
+2. Faça *commit* na branch `homolog` e *push*. Em cerca de 1 minuto, `https://homolog-coplan-hub.<subdominio>.workers.dev` está ligado às planilhas de homologação.
 3. **Teste de carga** (homologação): no Apps Script, crie a propriedade `URL_DA_API` com o mesmo endereço `/exec`, ponha pelo menos 150 processos na aba PROCESSOS do projeto de teste e rode `testeDeCarga`. O resultado esperado é `perdas: 0`.
 4. Quando estiver aprovado, repita a parte 3 para produção, preencha `producao` em `config.js` e faça o *pull request* de `homolog` para `main`.
 
