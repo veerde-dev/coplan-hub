@@ -1,0 +1,19 @@
+# Roda os testes do backend a cada push e pull request.
+# (O site é publicado pelo Cloudflare Pages, ligado direto ao GitHub: veja docs/PUBLICACAO.md.)
+name: Testes
+
+on:
+  push:
+    branches: [main, homolog]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testes do backend
+        run: node backend/testes/testar-backend.js

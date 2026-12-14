@@ -4,7 +4,7 @@
 
 ```
                     ┌──────────────────────────────┐
-  Pessoas ────────► │ Site estático (GitHub Pages) │  login com Google no navegador
+  Pessoas ────────► │ Site estático (Cloudflare)   │  login com Google no navegador
                     └──────────────┬───────────────┘
                                    │ POST { acao, token, dados }
                     ┌──────────────▼───────────────┐

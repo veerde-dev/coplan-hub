@@ -10,19 +10,27 @@ Faça primeiro em **homologação** e só depois repita em **produção**.
 
 ---
 
-## 1. GitHub (site)
+## 1. Site no Cloudflare Pages
 
-1. Crie o repositório (ex.: `coplan-hub`) e envie esta pasta.
-   - **Repositório público:** o GitHub Pages é gratuito. O código fica visível, mas não há segredo nenhum nele: senhas, tokens e IDs de planilha ficam fora do Git.
-   - **Repositório privado:** o GitHub Pages exige um plano pago (GitHub Pro, Team ou Enterprise).
-2. Crie a branch `homolog` a partir de `main`.
-3. Em **Settings › Pages › Build and deployment › Source**, escolha **GitHub Actions**.
-4. Faça um *push*. A aba **Actions** mostra a publicação. Os endereços ficam assim:
-   - produção: `https://<conta>.github.io/coplan-hub/`
-   - homologação: `https://<conta>.github.io/coplan-hub/homolog/`
-5. **(Opcional) Domínio próprio:** em **Settings › Pages › Custom domain**, informe o domínio e crie no DNS o registro `CNAME` apontando para `<conta>.github.io`. A homologação passa a ser `https://<dominio>/homolog/`.
+O código fica no GitHub (`veerde-dev/coplan-hub`), e o Cloudflare publica o site sozinho a cada *push*.
 
-Enquanto `API_URL` estiver vazio em `site/config.js`, o site funciona em **modo demonstração**.
+1. Crie uma conta gratuita em <https://dash.cloudflare.com/> (pode ser com o mesmo e-mail do GitHub).
+2. Vá em **Workers & Pages › Create › Pages › Connect to Git** e autorize o Cloudflare a ver o repositório `coplan-hub`.
+3. Configure:
+
+   | Campo | Valor |
+   |---|---|
+   | Project name | `coplan-hub` (vira `coplan-hub.pages.dev`; se o nome estiver ocupado, o Cloudflare sugere outro) |
+   | Production branch | `main` |
+   | Framework preset | `None` |
+   | Build command | deixe vazio |
+   | Build output directory | `site` |
+
+4. Clique em **Save and Deploy**. Em cerca de 1 minuto, a produção está em `https://coplan-hub.pages.dev`.
+5. Para a homologação ter endereço fixo, abra **Settings › Builds & deployments › Branch control** e marque **Preview branches: Custom branches** com `homolog`. Cada *push* em `homolog` publica em `https://homolog.coplan-hub.pages.dev`.
+6. **(Opcional) Domínio próprio:** em **Custom domains**, adicione o domínio e siga as instruções de DNS que o Cloudflare mostrar.
+
+O site descobre sozinho em que ambiente está, pelo endereço (veja `site/config.js`). Enquanto `API_URL` estiver vazio, ele funciona em **modo demonstração**. Os testes do backend rodam no GitHub Actions a cada *push* (aba **Actions**).
 
 ## 2. Google Cloud (login com Google)
 
@@ -33,7 +41,7 @@ Enquanto `API_URL` estiver vazio em `site/config.js`, o site funciona em **modo 
    - com o tipo Externo, publique o app ("Em produção"): no modo "Teste", só os e-mails listados como testadores conseguem entrar.
 3. Em **APIs e serviços › Credenciais › Criar credenciais › ID do cliente OAuth**:
    - tipo: **Aplicativo da Web**;
-   - **Origens JavaScript autorizadas**: `https://<conta>.github.io`, o domínio próprio (se houver) e `http://localhost:8000` (para testar no computador);
+   - **Origens JavaScript autorizadas**: `https://coplan-hub.pages.dev`, `https://homolog.coplan-hub.pages.dev`, o domínio próprio (se houver) e `http://localhost:8000` (para testar no computador);
    - não precisa de URI de redirecionamento.
 4. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele é o mesmo para homologação e produção.
 
@@ -77,12 +85,12 @@ Repita para **homologação** e para **produção**:
      GOOGLE_CLIENT_ID: '<id>.apps.googleusercontent.com',
    },
    ```
-2. Faça *commit* na branch `homolog` e *push*. Em 1 ou 2 minutos, o site de homologação está ligado às planilhas de homologação.
+2. Faça *commit* na branch `homolog` e *push*. Em cerca de 1 minuto, `https://homolog.coplan-hub.pages.dev` está ligado às planilhas de homologação.
 3. **Teste de carga** (homologação): no Apps Script, crie a propriedade `URL_DA_API` com o mesmo endereço `/exec`, ponha pelo menos 150 processos na aba PROCESSOS do projeto de teste e rode `testeDeCarga`. O resultado esperado é `perdas: 0`.
 4. Quando estiver aprovado, repita a parte 3 para produção, preencha `producao` em `config.js` e faça o *pull request* de `homolog` para `main`.
 
 ## Atualizações depois da primeira vez
 
-- **Site:** só *push* (`homolog` → homologação; `main` → produção).
+- **Site:** só *push* (`homolog` → homologação; `main` → produção). O Cloudflare publica sozinho.
 - **Backend:** `PUBLICAR_HOMOLOGACAO.bat` ou `PUBLICAR_PRODUCAO.bat`. Eles rodam os testes, enviam o código e atualizam a mesma implantação, sem mudar o endereço.
 - **Contas:** a conta dona (hoje `crsvjunior@tjma.jus.br`) executa tudo. Cadastre mais uma conta institucional como editora dos projetos do Apps Script e administradora do HUB, para o sistema não depender de uma pessoa só.

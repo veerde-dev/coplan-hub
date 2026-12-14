@@ -3,9 +3,11 @@
  * ------------------------------------------------------------------
  * Este é o ÚNICO arquivo que muda entre homologação e produção.
  *
- * - O site de produção fica na raiz do GitHub Pages  (…/coplan-hub/)
- * - O de homologação fica na pasta /homolog/          (…/coplan-hub/homolog/)
- *   O ambiente é escolhido automaticamente pelo endereço.
+ * O site é publicado no Cloudflare Pages, direto do GitHub:
+ * - branch main    -> produção    (https://<projeto>.pages.dev ou o domínio próprio)
+ * - branch homolog -> homologação (https://homolog.<projeto>.pages.dev)
+ * O ambiente é escolhido automaticamente pelo endereço. Qualquer outra
+ * prévia do Cloudflare (<algo>.<projeto>.pages.dev) também conta como homologação.
  *
  * API_URL ............ endereço da implantação do Apps Script (termina em /exec).
  *                      Vazio = MODO DEMONSTRAÇÃO (dados fictícios, nada é gravado).
@@ -34,7 +36,10 @@ const AMBIENTES = {
 function descobrirAmbiente() {
   const { hostname, pathname } = window.location;
   if (hostname === 'localhost' || hostname === '127.0.0.1') return 'desenvolvimento';
-  if (pathname.includes('/homolog/')) return 'homologacao';
+  if (hostname.startsWith('homolog.')) return 'homologacao';
+  // prévias do Cloudflare: <branch ou código>.<projeto>.pages.dev
+  if (hostname.endsWith('.pages.dev') && hostname.split('.').length > 3) return 'homologacao';
+  if (pathname.includes('/homolog/')) return 'homologacao';   // compatibilidade com a pasta /homolog/
   return 'producao';
 }
 
