@@ -5,9 +5,11 @@
  * (UrlFetchApp.fetchAll) e depois confere, na planilha e no log, se cada
  * uma foi gravada uma única vez.
  *
+ * As chamadas saem com a sua própria conta (token OAuth do script), então
+ * o teste grava como se fosse você, de 150 abas ao mesmo tempo.
+ *
  * Antes de rodar:
  *   - propriedade AMBIENTE = HOMOLOGACAO
- *   - propriedade TOKEN_DE_TESTE = um texto longo qualquer (ex.: 40 letras)
  *   - propriedade URL_DA_API = o endereço /exec da implantação de homologação
  *   - o projeto CODIGO_DE_TESTE precisa ter pelo menos QUANTIDADE processos na aba PROCESSOS
  *   - você precisa estar ATIVO e ADMIN na aba PESSOAS do HUB de homologação
@@ -21,11 +23,11 @@ var QUANTIDADE = 150;
 
 function testeDeCarga() {
   var cfg = config_();
-  if (cfg.AMBIENTE !== 'HOMOLOGACAO' || !cfg.TOKEN_DE_TESTE || !cfg.URL_DA_API) {
-    throw new Error('Teste de carga só em HOMOLOGACAO, com TOKEN_DE_TESTE e URL_DA_API configurados.');
+  if (cfg.AMBIENTE !== 'HOMOLOGACAO' || !cfg.URL_DA_API) {
+    throw new Error('Teste de carga só em HOMOLOGACAO, com URL_DA_API configurada.');
   }
-  var eu = Session.getEffectiveUser().getEmail().toLowerCase();
-  var token = 'teste:' + cfg.TOKEN_DE_TESTE + ':' + eu;
+  // A página é restrita ao domínio: a chamada leva o token da sua conta.
+  var autorizacao = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
   var projeto = buscarProjeto_(cfg, CODIGO_DE_TESTE);
   var processos = lerTabela_(abrirPlanilha_(projeto.idPlanilha).getSheetByName('PROCESSOS')).linhas.slice(0, QUANTIDADE);
   if (processos.length < QUANTIDADE) throw new Error('O projeto de teste tem só ' + processos.length + ' processos.');
@@ -40,8 +42,8 @@ function testeDeCarga() {
     rodada++;
     var pedidos = pendentes.map(function (alt) {
       return {
-        url: cfg.URL_DA_API, method: 'post', contentType: 'text/plain', muteHttpExceptions: true,
-        payload: JSON.stringify({ acao: 'projeto.salvar', token: token, dados: { projeto: CODIGO_DE_TESTE, alteracoes: [alt] } }),
+        url: cfg.URL_DA_API, method: 'post', contentType: 'text/plain', muteHttpExceptions: true, headers: autorizacao,
+        payload: JSON.stringify({ acao: 'projeto.salvar', dados: { projeto: CODIGO_DE_TESTE, alteracoes: [alt] } }),
       };
     });
     var respostas = UrlFetchApp.fetchAll(pedidos);

@@ -20,12 +20,12 @@ const ITENS_MENU = [
 export function cabecalho(ativo, extra = {}) {
   const pessoa = (sessao() && sessao().pessoa) || {};
   const iniciais = (pessoa.nome || pessoa.email || '?').replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const seloAmbiente = CONFIG.ambiente !== 'producao' || CONFIG.modoDemo
-    ? html`<span class="selo-ambiente">${CONFIG.modoDemo ? 'DEMONSTRAÇÃO' : CONFIG.nome.toUpperCase()}</span>`
+  const seloAmbiente = CONFIG.ambiente !== 'producao'
+    ? html`<span class="selo-ambiente">${CONFIG.nome.toUpperCase()}</span>`
     : '';
 
   return html`
-    <header class="cabecalho">
+    <header class="cabecalho ${CONFIG.incorporado ? 'cabecalho--incorporado' : ''}">
       <div class="cabecalho__conteudo">
         <a class="cabecalho__marca" href="#/inicio">
           <img src="assets/img/simbolo-cgj.png" alt="">
@@ -43,7 +43,7 @@ export function cabecalho(ativo, extra = {}) {
           ${seloAmbiente}
           <span class="cabecalho__iniciais" aria-hidden="true">${iniciais}</span>
           <div class="cabecalho__identificacao">${pessoa.nome || ''}<small>${pessoa.email || ''}</small></div>
-          <button class="cabecalho__sair" type="button" data-acao="sair">Sair</button>
+          ${CONFIG.modoDemo ? html`<button class="cabecalho__sair" type="button" data-acao="sair">Sair</button>` : ''}
         </div>
       </div>
       <div class="cabecalho__faixa"></div>

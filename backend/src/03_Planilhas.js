@@ -98,11 +98,6 @@ function listaDeTexto_(valor) {
   return String(valor || '').split(',').map(function (x) { return x.trim(); }).filter(String);
 }
 
-function resumoHash_(texto) {
-  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto);
-  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
-}
-
 /** Registro de ações do HUB (entradas, aprovações, manutenção, documentos). */
 function registrarLogHub_(cfg, email, acao, alvo, detalhe) {
   try {

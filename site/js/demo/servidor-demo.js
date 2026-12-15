@@ -29,7 +29,7 @@ function nomeDoEmail(email) {
 function identificar(token) {
   const [prefixo, perfil, email] = String(token || '').split(':');
   if (prefixo !== 'demo' || !PERFIS[perfil] || !email) return { erro: erro('SESSAO_EXPIRADA', 'Faça login novamente.') };
-  if (CONFIG.somenteInstitucional && email.split('@')[1] !== CONFIG.dominioInstitucional) {
+  if (email.split('@')[1] !== CONFIG.dominioInstitucional) {
     return { erro: erro('DOMINIO_NAO_PERMITIDO', 'Só contas @' + CONFIG.dominioInstitucional + ' entram no COPLAN HUB.') };
   }
   const p = PERFIS[perfil];

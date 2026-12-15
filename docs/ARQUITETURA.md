@@ -4,12 +4,12 @@
 
 ```
                     ┌──────────────────────────────┐
-  Pessoas ────────► │ Site estático (Cloudflare)   │  login com Google no navegador
-                    └──────────────┬───────────────┘
-                                   │ POST { acao, token, dados }
+  Pessoas ────────► │ Google Sites (COPLAN HUB)    │  restrito ao domínio tjma.jus.br
+  (conta @tjma)     └──────────────┬───────────────┘
+                                   │ incorpora o endereço /exec
                     ┌──────────────▼───────────────┐
-                    │ API (Apps Script, Web App)   │  confere o token, as permissões,
-                    │ executa como a conta dona    │  trava, versão, log
+                    │ Web App do Apps Script       │  página (site/ montada em Pagina.html)
+                    │ executa como a conta dona    │  + api(): permissões, trava, versão, log
                     └───┬──────────────┬───────────┘
                         │              │
          ┌──────────────▼──┐   ┌───────▼──────────────────────┐
@@ -22,20 +22,19 @@
          └─────────────────┘
 ```
 
-- **Ninguém da equipe edita as planilhas.** Só a conta dona do sistema tem acesso de edição. A equipe trabalha pelo site.
+- **Ninguém da equipe edita as planilhas.** Só a conta dona do sistema tem acesso de edição. A equipe trabalha pelo HUB.
 - **Cada projeto tem a sua planilha**, com a própria configuração (campos, etiquetas, papéis, quem participa). A planilha do HUB só registra o projeto e controla a manutenção.
-- **O site não tem segredo nenhum.** O ID do cliente OAuth e o endereço da API são públicos por natureza. Quem garante a segurança é o backend: ele confere cada token com o Google e cada permissão na planilha.
+- **A página fala com o backend por `google.script.run`**, que já leva a identidade da conta Google. Não há token, senha nem chave no código.
 
-## 2. Login e permissões
+## 2. Identificação e permissões
 
-1. A pessoa clica em **Fazer login com o Google**. O Google devolve ao site um *token de identidade* assinado (vale cerca de 1 hora).
-2. O site manda esse token em toda chamada. O backend confere o token com o Google (`tokeninfo`): se foi emitido para o nosso site, se não venceu e se o e-mail é verificado. O resultado fica em cache por até 10 minutos.
+1. O Web App é publicado com acesso **só para o domínio** `tjma.jus.br`. O próprio Google exige que a pessoa esteja logada numa conta do tribunal para abrir a página. Por isso não há tela de login.
+2. O Web App executa como a conta dona (que tem acesso às planilhas). O backend lê o e-mail de quem abriu a página com `Session.getActiveUser()` e confere de novo o domínio. Contas de fora recebem `DOMINIO_NAO_PERMITIDO`.
 3. O backend procura o e-mail na aba **PESSOAS** do HUB:
    - `SITUACAO = ATIVO`: entra;
    - e-mail desconhecido: vira um pedido `AGUARDANDO`, que aparece para os administradores em **Administração**;
    - `AGUARDANDO` ou `RECUSADO`: não entra.
-4. **Hoje só entram contas do tribunal** (propriedade `SOMENTE_INSTITUCIONAL = SIM`, o padrão). O backend confere o campo `hd` do token, que o Google só preenche para contas do Google Workspace do domínio `tjma.jus.br`. Uma conta Gmail é barrada com `DOMINIO_NAO_PERMITIDO` e nem vira pedido. No site, `somenteInstitucional: true` em `config.js` ajusta os textos e pede ao Google para sugerir só contas do domínio.
-   Para aceitar contas externas no futuro, mude a propriedade para `NÃO` e `somenteInstitucional` para `false`. As contas externas passam a pedir acesso e só entram depois que um administrador aprova.
+4. Isso vale a cada chamada: a identidade nunca vem do navegador, sempre do Google.
 5. Dentro de um projeto, o papel da pessoa vem da aba **VINCULOS** da planilha do projeto. O que cada papel vê vem da aba **PAPEIS**, e o que cada papel pode alterar vem da aba **CAMPOS**. Administradores do HUB entram em todos os projetos como **Gestão**.
 
 ## 3. Concorrência: por que nada se perde
@@ -77,5 +76,4 @@ Administradores continuam com acesso total para fazer a manutenção (ex.: atual
 | Execuções simultâneas por conta | 30 | execuções curtas, lote, nova tentativa automática |
 | Tempo por execução | 6 min | nenhuma ação do site chega perto disso |
 | Células por planilha | 10 milhões | uma planilha por projeto e log em abas/planilhas separadas |
-| Cache | 100 KB por item, até 6 h | só configuração, tokens e idEnvio vão para o cache |
-| Chamadas UrlFetch por dia | 100 mil (Workspace) | tokens conferidos ficam em cache por 10 minutos |
+| Cache | 100 KB por item, até 6 h | só a configuração dos projetos e os idEnvio vão para o cache |

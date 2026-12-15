@@ -1,34 +1,28 @@
 /**
  * TELA DE ENTRADA (#/entrar)
  * ------------------------------------------------------------------
- * - Produção/homologação: botão "Fazer login com o Google".
- * - Modo demonstração: a pessoa digita um e-mail e escolhe um perfil,
- *   simulando o login com o Google. A mesma regra do sistema real vale:
- *   com CONFIG.somenteInstitucional, só entram e-mails @tjma.jus.br.
+ * - Dentro do Google: não há login. A pessoa já está na conta do tribunal;
+ *   a tela só confere o acesso no backend (sessao.iniciar) e segue.
+ * - Modo demonstração: a pessoa digita um e-mail e escolhe um perfil, para
+ *   simular a conta Google. Só e-mails @tjma.jus.br entram, como no real.
  */
 
 import { html, desenhar } from '../nucleo/html.js';
 import { CONFIG } from '../../config.js';
 import { chamar } from '../nucleo/api.js';
 import { guardarSessao, encerrarSessao } from '../nucleo/sessao.js';
-import { desenharBotaoGoogle } from '../nucleo/login-google.js';
 import { recuperarFila } from '../nucleo/fila-envio.js';
 import { irPara } from '../nucleo/roteador.js';
 
 const MENSAGENS_DE_ERRO = {
   NAO_CADASTRADO: 'O seu acesso ainda não foi liberado. O pedido foi enviado aos administradores do COPLAN HUB.',
   DOMINIO_NAO_PERMITIDO: 'Use a sua conta institucional @' + CONFIG.dominioInstitucional + '. Contas de fora do tribunal não entram no COPLAN HUB.',
+  NAO_IDENTIFICADO: 'Não foi possível identificar a sua conta. Abra o COPLAN HUB logado na conta @' + CONFIG.dominioInstitucional + '.',
 };
-
-function textoDaRegra() {
-  return CONFIG.somenteInstitucional
-    ? html`Entre com a sua conta <strong>@${CONFIG.dominioInstitucional}</strong>. Só contas do tribunal têm acesso.`
-    : html`Use a sua conta <strong>@${CONFIG.dominioInstitucional}</strong>. Contas externas só entram depois de aprovadas por um administrador do HUB.`;
-}
 
 function formularioDemonstracao() {
   return html`
-    <div class="faixa faixa--info">Modo demonstração: dados fictícios, nada é gravado nas planilhas. O e-mail abaixo simula a conta escolhida no login do Google.</div>
+    <div class="faixa faixa--info">Modo demonstração: dados fictícios, nada é gravado nas planilhas. No Google Sites não há esta tela: a pessoa já entra com a conta do tribunal.</div>
     <form id="form-demo" style="display:flex;flex-direction:column;gap:12px">
       <label class="campo">E-mail da conta Google
         <input name="email" type="email" required autocomplete="off" placeholder="nome.sobrenome@${CONFIG.dominioInstitucional}">
@@ -39,7 +33,7 @@ function formularioDemonstracao() {
           <option value="servidor">Servidor(a) de secretaria</option>
         </select>
       </label>
-      <button class="botao botao--largo" type="submit">Entrar (simulação do login com o Google)</button>
+      <button class="botao botao--largo" type="submit">Entrar (simulação)</button>
     </form>`;
 }
 
@@ -54,8 +48,7 @@ export async function telaEntrada(raiz) {
             <h1>COPLAN HUB</h1>
             <p class="pagina__subtitulo">Coordenadoria de Planejamento e Inovação. Documentos dos setores e projetos da Corregedoria num só lugar.</p>
           </div>
-          ${CONFIG.modoDemo ? formularioDemonstracao() : html`<div class="entrada__botao-google" id="botao-google"></div>`}
-          <p class="pagina__subtitulo" style="text-align:center;font-size:13px">${textoDaRegra()}</p>
+          ${CONFIG.modoDemo ? formularioDemonstracao() : ''}
           <div id="mensagem-entrada"></div>
         </div>
       </main>
@@ -63,14 +56,14 @@ export async function telaEntrada(raiz) {
 
   const mensagem = raiz.querySelector('#mensagem-entrada');
 
-  async function entrarComToken(token) {
-    desenhar(mensagem, html`<p class="pagina__subtitulo">Conferindo o seu acesso…</p>`);
-    guardarSessao({ token });
+  async function conferirAcesso(token) {
+    desenhar(mensagem, html`<p class="pagina__subtitulo" style="text-align:center">Conferindo o seu acesso…</p>`);
+    if (token) guardarSessao({ token });
     try {
       const dados = await chamar('sessao.iniciar');
       guardarSessao({ pessoa: dados.pessoa });
       recuperarFila();
-      irPara('/inicio');
+      irPara(CONFIG.telaInicial ? '/' + CONFIG.telaInicial : '/inicio');
     } catch (erro) {
       encerrarSessao();
       desenhar(mensagem, html`<div class="faixa faixa--erro">${MENSAGENS_DE_ERRO[erro.codigo] || 'Não foi possível entrar: ' + erro.message}</div>`);
@@ -81,13 +74,9 @@ export async function telaEntrada(raiz) {
     raiz.querySelector('#form-demo').addEventListener('submit', (e) => {
       e.preventDefault();
       const { email, perfil } = Object.fromEntries(new FormData(e.target).entries());
-      entrarComToken('demo:' + perfil + ':' + email.trim().toLowerCase());
+      conferirAcesso('demo:' + perfil + ':' + email.trim().toLowerCase());
     });
   } else {
-    try {
-      await desenharBotaoGoogle(raiz.querySelector('#botao-google'), entrarComToken);
-    } catch (erro) {
-      desenhar(mensagem, html`<div class="faixa faixa--erro">${erro.message}</div>`);
-    }
+    conferirAcesso(null);
   }
 }

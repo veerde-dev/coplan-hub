@@ -67,6 +67,9 @@ h2 { font-size: 20px; color: var(--verde-escuro); }
 /* ---------- Cabeçalho (componentes/cabecalho.js) ---------- */
 .cabecalho { background: var(--verde); color: var(--branco); }
 .cabecalho__faixa { height: 4px; background: var(--ouro); }
+/* Incorporado no Google Sites: o Site já mostra a marca, então o cabeçalho fica mais baixo. */
+.cabecalho--incorporado .cabecalho__marca img, .cabecalho--incorporado .cabecalho__orgao { display: none; }
+.cabecalho--incorporado .cabecalho__conteudo { padding-top: 6px; padding-bottom: 6px; }
 .cabecalho__conteudo {
   max-width: var(--largura-maxima); margin: 0 auto; padding: 12px 24px;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;

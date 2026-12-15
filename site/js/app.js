@@ -6,7 +6,6 @@
  *   nucleo/ ............... peças de infraestrutura (não desenham telas)
  *     api.js .............. conversa com o backend (Apps Script)
  *     fila-envio.js ....... garante que nenhuma alteração se perde
- *     login-google.js ..... botão e token do Google
  *     sessao.js ........... quem está logado
  *     roteador.js ......... troca de tela pelo endereço (#/...)
  *     html.js ............. monta HTML escapando os dados
@@ -19,7 +18,7 @@
 import { rota, iniciarRoteador, irPara } from './nucleo/roteador.js';
 import { estaLogado, sessao, encerrarSessao } from './nucleo/sessao.js';
 import { recuperarFila } from './nucleo/fila-envio.js';
-import { sairDoGoogle } from './nucleo/login-google.js';
+import { CONFIG } from '../config.js';
 import { avisar } from './nucleo/avisos.js';
 
 import { telaEntrada } from './telas/entrada.js';
@@ -42,10 +41,10 @@ function antesDeCadaTela(caminho) {
   return null;
 }
 
-// Botão "Sair" do cabeçalho (vale para todas as telas).
-document.addEventListener('click', async (e) => {
+// Botão "Sair" do cabeçalho (só existe no modo demonstração: dentro do Google,
+// a pessoa sai pela própria conta Google).
+document.addEventListener('click', (e) => {
   if (e.target.closest('[data-acao="sair"]')) {
-    await sairDoGoogle();
     encerrarSessao();
     irPara('/entrar');
   }
@@ -57,5 +56,7 @@ window.addEventListener('unhandledrejection', (e) => {
   avisar((e.reason && e.reason.message) || 'Ocorreu um erro inesperado.', 'erro', 8);
 });
 
+// Dentro do Google, a identidade é conferida de novo a cada abertura da página.
+if (CONFIG.modo === 'google') encerrarSessao();
 if (estaLogado()) recuperarFila();
 iniciarRoteador(document.getElementById('app'), { antesDeCadaTela });

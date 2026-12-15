@@ -4,16 +4,18 @@
  * Toda conversa com as planilhas passa por chamar(acao, dados).
  * A lista completa de ações está em docs/API.md.
  *
- * Formato enviado:   { acao: 'projeto.abrir', token: '<token do Google>', dados: {...} }
+ * Dentro do Google, a chamada usa google.script.run.api(texto), que executa
+ * a função api() do backend já sabendo quem é a pessoa (a conta Google
+ * dela). Nenhuma senha ou token passa pelo site.
+ *
+ * Formato enviado:   { acao: 'projeto.abrir', dados: {...} }
  * Formato recebido:  { ok: true, dados: {...} }  ou  { ok: false, erro: { codigo, mensagem } }
  *
- * No MODO DEMONSTRAÇÃO (API_URL vazio em config.js) as respostas vêm de
- * js/demo/servidor-demo.js, com dados fictícios, sem tocar em planilha nenhuma.
+ * No MODO DEMONSTRAÇÃO, as respostas vêm de js/demo/servidor-demo.js.
  */
 
 import { CONFIG } from '../../config.js';
-import { sessao, guardarSessao } from './sessao.js';
-import { pedirNovoToken } from './login-google.js';
+import { sessao } from './sessao.js';
 
 export class ErroApi extends Error {
   constructor(codigo, mensagem) {
@@ -27,46 +29,34 @@ export function erroTemporario(erro) {
   return ['SEM_CONEXAO', 'OCUPADO', 'LIMITE_EXECUCOES', 'ERRO_SERVIDOR'].includes(erro && erro.codigo);
 }
 
-async function enviar(acao, dados) {
-  const corpo = { acao, token: sessao() && sessao().token, dados: dados || {} };
+/** Chama a função api() do backend pelo google.script.run. */
+function chamarAppsScript(corpo) {
+  return new Promise((resolve) => {
+    window.google.script.run
+      .withSuccessHandler((texto) => {
+        try { resolve(JSON.parse(texto)); } catch { resolve({ ok: false, erro: { codigo: 'ERRO_SERVIDOR', mensagem: 'Resposta em formato inesperado.' } }); }
+      })
+      .withFailureHandler((erro) => {
+        // Falha de rede ou do próprio Google (ex.: limite de execuções): é temporária.
+        const texto = String((erro && erro.message) || erro || '');
+        const codigo = /too many|simultaneous|simultâneas/i.test(texto) ? 'LIMITE_EXECUCOES' : 'SEM_CONEXAO';
+        resolve({ ok: false, erro: { codigo, mensagem: texto || 'Sem resposta do servidor.' } });
+      })
+      .api(JSON.stringify(corpo));
+  });
+}
 
+async function enviar(acao, dados) {
+  const corpo = { acao, dados: dados || {} };
   if (CONFIG.modoDemo) {
     const { responderDemo } = await import('../demo/servidor-demo.js');
-    return responderDemo(corpo);
+    return responderDemo({ ...corpo, token: sessao() && sessao().token });
   }
-
-  let resposta;
-  try {
-    // "text/plain" evita a checagem prévia de CORS, que o Apps Script não atende.
-    resposta = await fetch(CONFIG.API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(corpo),
-    });
-  } catch {
-    throw new ErroApi('SEM_CONEXAO', 'Sem resposta do servidor.');
-  }
-  if (!resposta.ok) throw new ErroApi('ERRO_SERVIDOR', 'O servidor respondeu com erro ' + resposta.status + '.');
-
-  try {
-    return await resposta.json();
-  } catch {
-    throw new ErroApi('ERRO_SERVIDOR', 'Resposta do servidor em formato inesperado.');
-  }
+  return chamarAppsScript(corpo);
 }
 
 export async function chamar(acao, dados) {
-  let resposta = await enviar(acao, dados);
-
-  // Token vencido: pede outro ao Google e tenta uma vez mais.
-  if (!resposta.ok && resposta.erro && resposta.erro.codigo === 'SESSAO_EXPIRADA' && !CONFIG.modoDemo) {
-    const novo = await pedirNovoToken();
-    if (novo) {
-      guardarSessao({ token: novo });
-      resposta = await enviar(acao, dados);
-    }
-  }
-
+  const resposta = await enviar(acao, dados);
   if (!resposta.ok) {
     const erro = resposta.erro || {};
     throw new ErroApi(erro.codigo || 'ERRO', erro.mensagem || 'Erro desconhecido.');

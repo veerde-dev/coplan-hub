@@ -5,3 +5,6 @@ backend/ambientes.json
 node_modules/
 .DS_Store
 Thumbs.db
+# Página gerada a partir de site/ (refeita a cada publicação)
+backend/src/Pagina.html
+ferramentas/.pacote.js

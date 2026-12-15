@@ -6,10 +6,12 @@
  * (ou dê dois cliques em PUBLICAR_HOMOLOGACAO.bat / PUBLICAR_PRODUCAO.bat)
  *
  * O que faz:
- *   1. roda os testes (testes/testar-backend.js); se falharem, para;
- *   2. escolhe o projeto do Apps Script do ambiente (ambientes.json);
- *   3. envia o código (clasp push) e atualiza a implantação existente
- *      (clasp deploy -i), mantendo o MESMO endereço /exec que o site usa.
+ *   1. monta a página (ferramentas/montar-pagina.js) a partir da pasta site/;
+ *   2. roda os testes (testes/testar-backend.js); se falharem, para;
+ *   3. escolhe o projeto do Apps Script do ambiente (ambientes.json);
+ *   4. envia o código e a página (clasp push) e atualiza a implantação
+ *      existente (clasp deploy -i), mantendo o MESMO endereço /exec que está
+ *      incorporado no Google Sites.
  *
  * Primeira vez: veja docs/PUBLICACAO.md (instalar o clasp e fazer login).
  */
@@ -38,20 +40,23 @@ function rodar(comando) {
   execSync(comando, { cwd: pasta, stdio: 'inherit' });
 }
 
-console.log('1/3 Testes');
+console.log('1/4 Montando a página a partir da pasta site/');
+rodar('node ../ferramentas/montar-pagina.js');
+
+console.log('\n2/4 Testes');
 rodar('node testes/testar-backend.js');
 
-console.log('\n2/3 Enviando o código para o Apps Script de ' + ambiente);
+console.log('\n3/4 Enviando o código para o Apps Script de ' + ambiente);
 fs.writeFileSync(path.join(pasta, '.clasp.json'), JSON.stringify({ scriptId: dados.scriptId, rootDir: 'src' }, null, 2));
 rodar('npx --yes @google/clasp push --force');
 
-console.log('\n3/3 Atualizando a implantação');
+console.log('\n4/4 Atualizando a implantação');
 const descricao = ambiente + ' ' + new Date().toISOString().slice(0, 16).replace('T', ' ');
 if (dados.deploymentId && !dados.deploymentId.startsWith('COLE')) {
   rodar('npx --yes @google/clasp deploy -i ' + dados.deploymentId + ' -d "' + descricao + '"');
 } else {
   rodar('npx --yes @google/clasp deploy -d "' + descricao + '"');
   console.log('\nPrimeira implantação criada. Copie o "deploymentId" mostrado acima para ambientes.json,');
-  console.log('e o endereço https://script.google.com/macros/s/<deploymentId>/exec para API_URL em site/config.js.');
+  console.log('O endereço da página é https://script.google.com/a/macros/tjma.jus.br/s/<deploymentId>/exec : é ele que vai no Google Sites.');
 }
 console.log('\nPronto: backend de ' + ambiente + ' publicado.');

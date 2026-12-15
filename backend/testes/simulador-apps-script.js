@@ -2,7 +2,7 @@
  * SIMULADOR MÍNIMO DO APPS SCRIPT (para testar o backend no computador)
  * ------------------------------------------------------------------
  * Imita só o que o backend usa: planilhas em memória, cache, trava,
- * propriedades, UrlFetchApp (conferência do token) e ContentService.
+ * propriedades, a conta de quem abriu a página (Session), HtmlService e ContentService.
  * Não substitui o teste de carga real (10_TesteDeCarga.js), mas pega
  * erros de lógica antes de publicar.
  */
@@ -70,12 +70,13 @@ class Planilha {
   deleteSheet(a) { this.abas = this.abas.filter((x) => x !== a); }
 }
 
-function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.br' } = {}) {
+function criarAmbiente({ emailDono = 'dono@tjma.jus.br' } = {}) {
   const planilhas = {};
   let contador = 0;
   const cache = new Map();
-  const propriedades = { AMBIENTE: 'HOMOLOGACAO', GOOGLE_CLIENT_ID: clientId };
-  const tokens = {};   // token -> { email, name }
+  const propriedades = { AMBIENTE: 'HOMOLOGACAO' };
+  const tokens = {};   // apelido usado nos testes -> e-mail da conta Google
+  let usuarioAtivo = '';
   let travaOcupada = false;
 
   const contexto = {
@@ -102,16 +103,7 @@ function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.
         releaseLock: () => { travaOcupada = false; },
       }),
     },
-    UrlFetchApp: {
-      fetch(url) {
-        const token = decodeURIComponent(url.split('id_token=')[1]);
-        const t = tokens[token];
-        if (!t) return { getResponseCode: () => 400, getContentText: () => '{}' };
-        const corpo = { aud: clientId, iss: 'https://accounts.google.com', exp: String(Math.floor(Date.now() / 1000) + 3000), email_verified: 'true', email: t.email, name: t.name };
-        if (t.hd) corpo.hd = t.hd;
-        return { getResponseCode: () => 200, getContentText: () => JSON.stringify(corpo) };
-      },
-    },
+    UrlFetchApp: { fetch() { throw new Error('UrlFetchApp não é usado nos testes'); } },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' },
       computeDigest: (alg, texto) => Array.from(crypto.createHash('sha256').update(texto).digest()).map((b) => (b > 127 ? b - 256 : b)),
@@ -123,7 +115,24 @@ function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.
       getUuid: () => crypto.randomUUID(),
       sleep: () => {},
     },
-    Session: { getScriptTimeZone: () => 'America/Fortaleza', getEffectiveUser: () => ({ getEmail: () => emailDono }) },
+    Session: {
+      getScriptTimeZone: () => 'America/Fortaleza',
+      getEffectiveUser: () => ({ getEmail: () => emailDono }),
+      // A conta Google de quem abriu a página (no simulador, quem "fez" a chamada).
+      getActiveUser: () => ({ getEmail: () => usuarioAtivo }),
+    },
+    HtmlService: {
+      XFrameOptionsMode: { ALLOWALL: 'ALLOWALL' },
+      createTemplateFromFile(nome) {
+        const modelo = { nome, evaluate() {
+          const saida = { conteudo: fs.readFileSync(path.join(__dirname, '..', 'src', nome + '.html'), 'utf8').replace('<?!= dadosIniciais ?>', modelo.dadosIniciais),
+            titulo: '', xframe: '', setTitle(t) { this.titulo = t; return this; }, addMetaTag() { return this; },
+            setXFrameOptionsMode(m) { this.xframe = m; return this; } };
+          return saida;
+        } };
+        return modelo;
+      },
+    },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ texto: t, setMimeType() { return this; } }) },
     ScriptApp: { getProjectTriggers: () => [], newTrigger: () => ({ timeBased: () => ({ everyMinutes: () => ({ create() {} }) }) }) },
   };
@@ -138,16 +147,16 @@ function criarAmbiente({ clientId = 'cliente-teste', emailDono = 'dono@tjma.jus.
     planilhas,
     propriedades,
     cache,
-    /** hd: domínio do Google Workspace da conta (o Google só envia para contas gerenciadas). */
-    registrarToken(token, email, name, hd) {
-      tokens[token] = { email, name, hd: hd === undefined ? (email.endsWith('@tjma.jus.br') ? 'tjma.jus.br' : '') : hd };
-    },
+    /** Dá um apelido a uma conta Google (ex.: 'tok-ana' -> ana@tjma.jus.br). */
+    registrarToken(apelido, email) { tokens[apelido] = email; },
     ocuparTrava(sim) { travaOcupada = sim; },
-    /** Chama a API como o site faria. */
-    chamar(acao, token, dados) {
-      const r = contexto.doPost({ postData: { contents: JSON.stringify({ acao, token, dados }) } });
-      return JSON.parse(r.texto);
+    /** Chama a API como a página faria (google.script.run.api), logado na conta do apelido. */
+    chamar(acao, apelido, dados) {
+      usuarioAtivo = tokens[apelido] || '';
+      return JSON.parse(contexto.api(JSON.stringify({ acao, dados })));
     },
+    /** Abre a página como o navegador faria (doGet). */
+    abrirPagina(parametros) { return contexto.doGet({ parameter: parametros || {} }); },
   };
 }
 

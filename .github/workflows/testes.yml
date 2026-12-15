@@ -1,5 +1,5 @@
 # Roda os testes do backend a cada push e pull request.
-# (O site é publicado pelo Cloudflare, ligado direto ao GitHub: veja docs/PUBLICACAO.md.)
+# (A publicação é feita pelo backend/publicar.js, direto no Apps Script: veja docs/PUBLICACAO.md.)
 name: Testes
 
 on:
@@ -15,5 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Montar a página a partir de site/
+        run: node ferramentas/montar-pagina.js
       - name: Testes do backend
         run: node backend/testes/testar-backend.js

@@ -54,9 +54,7 @@ export async function telaAdmin(raiz) {
 
           <section class="caixa colunas__lateral">
             <h2 class="titulo-secao">Pedidos de acesso</h2>
-            <p class="pagina__subtitulo" style="font-size:13px">${CONFIG.somenteInstitucional
-              ? 'Pessoas @' + CONFIG.dominioInstitucional + ' que entraram pela primeira vez. Só entram depois de aprovadas aqui.'
-              : 'Pessoas que entraram pela primeira vez (do tribunal ou externas). Só entram depois de aprovadas aqui.'}</p>
+            <p class="pagina__subtitulo" style="font-size:13px">Pessoas @${CONFIG.dominioInstitucional} que abriram o HUB pela primeira vez. Só entram depois de aprovadas aqui.</p>
             ${painel.pendentes.length ? painel.pendentes.map((x) => html`
               <div class="caixa" style="padding:12px;gap:8px">
                 <div><strong>${x.nome || x.email}</strong><br><small class="pagina__subtitulo">${x.email} · ${x.motivo || ''}</small></div>
@@ -66,7 +64,6 @@ export async function telaAdmin(raiz) {
                 </div>
               </div>`) : html`<p class="pagina__subtitulo">Nenhum pedido aguardando.</p>`}
             <div class="par-valor"><span>Pessoas cadastradas</span><strong>${numero(painel.totais.pessoas)}</strong></div>
-            ${CONFIG.somenteInstitucional ? '' : html`<div class="par-valor"><span>Externos ativos</span><strong>${numero(painel.totais.externos)}</strong></div>`}
           </section>
         </div>
 

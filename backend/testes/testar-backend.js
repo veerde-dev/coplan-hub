@@ -46,38 +46,34 @@ function montarCenario() {
   return { amb, hub, proj, abaProc };
 }
 
-console.log('\nSomente contas do tribunal (padrão)');
+console.log('\nIdentificação pela conta Google e cadastro');
 {
   const { amb, hub } = montarCenario();
   const antes = hub.getSheetByName('PESSOAS').getLastRow();
-  const r = amb.chamar('sessao.iniciar', 'tok-externo', {});
-  confere('Gmail -> DOMINIO_NAO_PERMITIDO', r.erro && r.erro.codigo === 'DOMINIO_NAO_PERMITIDO', r);
-  confere('Gmail nem vira pedido de acesso', hub.getSheetByName('PESSOAS').getLastRow() === antes);
-  amb.registrarToken('tok-falso', 'alguem@tjma.jus.br', 'Conta pessoal com e-mail do domínio', '');
-  const f = amb.chamar('sessao.iniciar', 'tok-falso', {});
-  confere('e-mail @tjma.jus.br sem Workspace (sem hd) -> barrado', f.erro && f.erro.codigo === 'DOMINIO_NAO_PERMITIDO', f);
-  amb.registrarToken('tok-novo', 'novo.servidor@tjma.jus.br', 'Novo Servidor');
-  const n = amb.chamar('sessao.iniciar', 'tok-novo', {});
-  confere('conta do tribunal não cadastrada -> pedido AGUARDANDO', n.erro && n.erro.codigo === 'NAO_CADASTRADO' && hub.getSheetByName('PESSOAS').getLastRow() === antes + 1, n);
-}
-
-console.log('\nAutenticação e cadastro (com contas externas liberadas)');
-{
-  const { amb, hub } = montarCenario();
-  amb.propriedades.SOMENTE_INSTITUCIONAL = 'NÃO';
-  confere('sem token -> SESSAO_EXPIRADA', amb.chamar('sessao.iniciar', '', {}).erro.codigo === 'SESSAO_EXPIRADA');
-  confere('token inválido -> SESSAO_EXPIRADA', amb.chamar('sessao.iniciar', 'falso', {}).erro.codigo === 'SESSAO_EXPIRADA');
+  confere('sem conta identificada -> NAO_IDENTIFICADO', amb.chamar('sessao.iniciar', 'ninguem', {}).erro.codigo === 'NAO_IDENTIFICADO');
   const r = amb.chamar('sessao.iniciar', 'tok-ana', {});
   confere('pessoa ativa entra', r.ok && r.dados.pessoa.email === 'ana@tjma.jus.br', r);
-  const ext = amb.chamar('sessao.iniciar', 'tok-externo', {});
-  confere('externo não cadastrado -> NAO_CADASTRADO', ext.erro && ext.erro.codigo === 'NAO_CADASTRADO', ext);
-  const pedido = hub.getSheetByName('PESSOAS').getRange(5, 1, 1, 8).getValues()[0];
-  confere('pedido de acesso criado como AGUARDANDO e EXTERNO=SIM', pedido[0] === 'alguem@gmail.com' && pedido[7] === 'AGUARDANDO' && pedido[5] === 'SIM', pedido);
+  const g = amb.chamar('sessao.iniciar', 'tok-externo', {});
+  confere('conta de fora do domínio -> DOMINIO_NAO_PERMITIDO', g.erro && g.erro.codigo === 'DOMINIO_NAO_PERMITIDO', g);
+  confere('conta de fora nem vira pedido de acesso', hub.getSheetByName('PESSOAS').getLastRow() === antes);
+  amb.registrarToken('tok-novo', 'novo.servidor@tjma.jus.br');
+  const n = amb.chamar('sessao.iniciar', 'tok-novo', {});
+  confere('conta do tribunal não cadastrada -> pedido AGUARDANDO', n.erro && n.erro.codigo === 'NAO_CADASTRADO' && hub.getSheetByName('PESSOAS').getLastRow() === antes + 1, n);
   const painel = amb.chamar('admin.painel', 'tok-admin', {});
-  confere('admin vê o pedido pendente', painel.ok && painel.dados.pendentes.some((p) => p.email === 'alguem@gmail.com'), painel);
-  amb.chamar('admin.decidirAcesso', 'tok-admin', { email: 'alguem@gmail.com', aprovar: true });
-  confere('depois de aprovado, externo entra', amb.chamar('sessao.iniciar', 'tok-externo', {}).ok);
+  confere('admin vê o pedido pendente', painel.ok && painel.dados.pendentes.some((p) => p.email === 'novo.servidor@tjma.jus.br'), painel);
+  amb.chamar('admin.decidirAcesso', 'tok-admin', { email: 'novo.servidor@tjma.jus.br', aprovar: true });
+  confere('depois de aprovado, entra', amb.chamar('sessao.iniciar', 'tok-novo', {}).ok);
   confere('não-admin não acessa admin.painel', amb.chamar('admin.painel', 'tok-ana', {}).erro.codigo === 'SEM_PERMISSAO');
+}
+
+console.log('\nPágina (doGet)');
+{
+  const { amb } = montarCenario();
+  const pagina = amb.abrirPagina({ tela: 'documentos', incorporado: '1' });
+  confere('serve a página com os dados iniciais', pagina.conteudo.includes('"tela":"documentos"') && pagina.conteudo.includes('"incorporado":true') && pagina.conteudo.includes('"ambiente":"HOMOLOGACAO"'));
+  confere('pode ser incorporada no Google Sites (ALLOWALL)', pagina.xframe === 'ALLOWALL');
+  const suja = amb.abrirPagina({ tela: '"><script>alert(1)</script>' });
+  confere('parâmetro tela é limpo (sem < > ")', !/<script>alert/.test(suja.conteudo.split('window.COPLAN')[1] || ''));
 }
 
 console.log('\nCarteira e visibilidade');

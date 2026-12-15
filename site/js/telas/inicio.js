@@ -76,6 +76,7 @@ export async function telaInicio(raiz) {
             <h2 class="titulo-secao">Documentos recentes</h2>
             <a href="#/documentos">Ver todos</a>
           </div>
+          ${painel.documentosRecentes.length ? '' : html`<p class="pagina__subtitulo">Nenhum documento cadastrado ainda.</p>`}
           ${painel.documentosRecentes.map((d) => html`
             <div class="linha-lista">
               <div class="linha-lista__icone">${d.tipoArquivo || 'DOC'}</div>

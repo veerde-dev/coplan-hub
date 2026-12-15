@@ -1,10 +1,12 @@
 # API do COPLAN HUB
 
-Um único endereço (`.../exec`), sempre com `POST` e corpo em texto JSON:
+A página chama a função `api(texto)` do backend com `google.script.run`. O texto é um JSON:
 
 ```json
-{ "acao": "projeto.salvar", "token": "<token do Google>", "dados": { } }
+{ "acao": "projeto.salvar", "dados": { } }
 ```
+
+Quem está chamando vem da conta Google de quem abriu a página (`Session.getActiveUser()`): não há token. O mesmo formato é aceito por `POST` no endereço `/exec`, o que só é usado pelo teste de carga.
 
 Resposta:
 
@@ -13,15 +15,13 @@ Resposta:
 { "ok": false, "erro": { "codigo": "CONFLITO", "mensagem": "..." } }
 ```
 
-O site envia com `Content-Type: text/plain` para evitar a checagem prévia de CORS, que o Apps Script não responde.
-
 ## Códigos de erro
 
 | Código | Significado | O que o site faz |
 |---|---|---|
-| `SESSAO_EXPIRADA` | token ausente, vencido ou de outro site | pede um token novo ao Google e repete |
+| `NAO_IDENTIFICADO` | o Google não informou a conta (ex.: página aberta fora do domínio) | mostra a mensagem na entrada |
 | `NAO_CADASTRADO` | pessoa sem acesso liberado (o pedido é criado) | mostra a mensagem na entrada |
-| `DOMINIO_NAO_PERMITIDO` | conta de fora do @tjma.jus.br (com `SOMENTE_INSTITUCIONAL = SIM`) | mostra a mensagem na entrada |
+| `DOMINIO_NAO_PERMITIDO` | conta de fora do @tjma.jus.br | mostra a mensagem na entrada |
 | `SEM_PERMISSAO` | papel não permite a ação | mostra a mensagem |
 | `MANUTENCAO` | projeto em manutenção | guarda na fila e tenta depois |
 | `OCUPADO`, `LIMITE_EXECUCOES`, `ERRO_SERVIDOR`, `SEM_CONEXAO` | temporários | guarda na fila e tenta de novo |
