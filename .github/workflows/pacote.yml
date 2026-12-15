@@ -1,0 +1,51 @@
+# A cada push em homolog ou main:
+#   1. monta a página a partir de site/ e roda os testes do backend;
+#   2. se tudo passar, guarda o pacote pronto (pacote.json) numa branch própria:
+#        homolog -> publicado-homologacao
+#        main    -> publicado-producao
+# O Publicador (Apps Script, pasta publicador/) lê essa branch e envia o pacote
+# ao Apps Script do ambiente quando você clica em "Publicar". Nada roda no seu computador.
+
+name: Testes e pacote
+
+on:
+  push:
+    branches: [main, homolog]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pacote-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  testes-e-pacote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Montar a página a partir de site/
+        run: node ferramentas/montar-pagina.js
+
+      - name: Testes do backend
+        run: node backend/testes/testar-backend.js
+
+      - name: Guardar o pacote para o Publicador
+        if: github.event_name != 'pull_request' && (github.ref_name == 'homolog' || github.ref_name == 'main')
+        env:
+          PACOTE_MENSAGEM: ${{ github.event.head_commit.message }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then DESTINO=publicado-producao; else DESTINO=publicado-homologacao; fi
+          node ferramentas/montar-pacote.js /tmp/pacote
+          cd /tmp/pacote
+          git init -q -b "$DESTINO"
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Pacote de $GITHUB_REF_NAME ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$DESTINO"
+          echo "Pacote publicado na branch $DESTINO"

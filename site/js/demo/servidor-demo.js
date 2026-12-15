@@ -270,6 +270,17 @@ const ACOES = {
     return ok({});
   },
 
+  'admin.criarProjeto': (pessoa, dados) => {
+    if (!pessoa.admin) return erro('SEM_PERMISSAO', 'Só administradores.');
+    const codigo = String(dados.codigo || '').trim().toUpperCase();
+    if (!/^[A-Z0-9_]{2,20}$/.test(codigo) || !dados.nome) return erro('DADOS_INVALIDOS', 'Informe código (2 a 20 letras) e nome.');
+    if (PROJETOS.some((p) => p.codigo === codigo)) return erro('DADOS_INVALIDOS', 'Já existe um projeto com o código ' + codigo + '.');
+    PROJETOS.push({ codigo, nome: dados.nome, publico: dados.publico || '', situacao: 'EM_PREPARACAO', mensagem: 'Projeto em preparação.', responsavel: dados.responsavel || '', etiquetas: [], colunaPessoa: 'SERVIDOR DE SECRETARIA' });
+    PROCESSOS[codigo] = [];
+    Object.values(VINCULOS).forEach((v) => { if (v.META1) v[codigo] = 'GESTOR'; });
+    return ok({ codigo, planilha: 'https://docs.google.com/spreadsheets/' });
+  },
+
   'admin.decidirAcesso': (pessoa, dados) => {
     if (!pessoa.admin) return erro('SEM_PERMISSAO', 'Só administradores.');
     const i = PEDIDOS_EXTERNOS.findIndex((x) => x.email === dados.email);

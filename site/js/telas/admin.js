@@ -83,10 +83,35 @@ export async function telaAdmin(raiz) {
               </tbody>
             </table>
           </div>
-          <p class="pagina__subtitulo" style="font-size:12px">Para conectar um projeto: copiar a planilha-modelo, preencher as abas de configuração e registrar a planilha na aba PROJETOS do HUB (veja docs/CONECTAR_PROJETO.md).</p>
+          <form id="form-projeto" class="caixa" style="background:var(--fundo)">
+            <h3 style="font-size:16px">Criar projeto</h3>
+            <p class="pagina__subtitulo" style="font-size:13px">Cria a planilha do projeto, já com as abas de configuração, e registra no HUB como "Em preparação". Depois é só preencher as abas (veja docs/CONECTAR_PROJETO.md) e ativar o projeto acima.</p>
+            <div class="grade-cartoes" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+              <label class="campo">Código<input name="codigo" required placeholder="OFICIAIS" pattern="[A-Za-z0-9_]{2,20}"></label>
+              <label class="campo">Nome<input name="nome" required placeholder="Oficiais de justiça"></label>
+              <label class="campo">Público<input name="publico" placeholder="Centrais de mandados"></label>
+              <label class="campo">Responsável<input name="responsavel" placeholder="Coordenação"></label>
+            </div>
+            <div><button class="botao" type="submit">Criar projeto</button></div>
+          </form>
         </section>
       </main>`);
   }
+
+  raiz.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'form-projeto') return;
+    e.preventDefault();
+    const dados = Object.fromEntries(new FormData(e.target).entries());
+    try {
+      avisar('Criando a planilha do projeto…');
+      const r = await chamar('admin.criarProjeto', dados);
+      avisar('Projeto ' + r.codigo + ' criado. Preencha as abas de configuração da planilha.', 'sucesso', 8);
+      painel = await chamar('admin.painel');
+      desenharTudo();
+    } catch (erro) {
+      avisar('Não foi possível criar: ' + erro.message, 'erro');
+    }
+  });
 
   raiz.addEventListener('click', async (e) => {
     const botao = e.target.closest('button');

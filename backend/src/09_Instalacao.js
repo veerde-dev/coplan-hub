@@ -1,13 +1,16 @@
 /**
- * INSTALAÇÃO (rode estas funções pelo editor do Apps Script, uma vez)
+ * INSTALAÇÃO – tudo pelo navegador, de qualquer dispositivo
  * ------------------------------------------------------------------
- * 1. instalarHub() ............. cria a planilha do HUB com todas as abas e
- *                                cadastra você como administrador.
- * 2. criarPlanilhaDeProjeto() .. cria a planilha de um projeto novo, já com
- *                                as abas de configuração, e registra no HUB
- *                                como EM_PREPARACAO. Edite os parâmetros em
- *                                exemploCriarProjeto() e rode-a.
- * 3. instalarGatilhos() ........ agenda atualizarResumos() a cada 15 minutos.
+ * 1. Na primeira vez que a dona do sistema abre o endereço /exec de um
+ *    ambiente novo, o HUB mostra o botão "Instalar o COPLAN HUB neste
+ *    ambiente" (ação instalacao.instalar). Ele cria a planilha do HUB,
+ *    cadastra a dona como administradora e agenda os resumos.
+ * 2. Projetos novos são criados em Administração › Criar projeto
+ *    (ação admin.criarProjeto), que cria a planilha do projeto com as abas
+ *    de configuração e registra no HUB como EM_PREPARACAO.
+ *
+ * As funções também podem ser rodadas pelo editor do Apps Script
+ * (instalarHub, exemploCriarProjeto, instalarGatilhos), se preferir.
  *
  * Depois de criar, MOVA as planilhas para o Drive compartilhado da COPLAN
  * (arquivo do "Meu Drive" pertence à pessoa e some se a conta for desativada).
@@ -24,7 +27,7 @@ var ABAS_DO_HUB = {
 
 function instalarHub() {
   var props = PropertiesService.getScriptProperties();
-  var ambiente = props.getProperty('AMBIENTE') || 'HOMOLOGACAO';
+  var ambiente = ambienteAtual_();
   var id = props.getProperty('ID_PLANILHA_HUB');
   var planilha = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('COPLAN HUB – ' + ambiente);
   var primeira = planilha.getSheets()[0];
@@ -46,7 +49,6 @@ function instalarHub() {
   if (tipos.getLastRow() < 2) ['Portaria', 'Nota técnica', 'Manual', 'Relatório', 'Ata', 'Modelo', 'Ofício'].forEach(function (t) { tipos.appendRow([t]); });
 
   props.setProperty('ID_PLANILHA_HUB', planilha.getId());
-  props.setProperty('AMBIENTE', ambiente);
   console.log('HUB pronto: ' + planilha.getUrl());
   return planilha.getUrl();
 }
@@ -116,4 +118,29 @@ function instalarGatilhos() {
   });
   ScriptApp.newTrigger('atualizarResumos').timeBased().everyMinutes(15).create();
   console.log('Gatilho de resumo instalado (a cada 15 minutos).');
+}
+
+/** Instalação pelo navegador. Só a conta dona do sistema pode instalar. */
+function acaoInstalar_() {
+  var quem = normalizarEmail_(Session.getActiveUser().getEmail());
+  var dona = normalizarEmail_(Session.getEffectiveUser().getEmail());
+  if (!quem || quem !== dona) {
+    throw erroApi_('SEM_PERMISSAO', 'Só a conta dona do sistema (' + dona + ') pode instalar o COPLAN HUB.');
+  }
+  if (PropertiesService.getScriptProperties().getProperty('ID_PLANILHA_HUB')) return { jaInstalado: true };
+  var url = instalarHub();
+  instalarGatilhos();
+  return { instalado: true, planilha: url };
+}
+
+/** Administração › Criar projeto. */
+function acaoAdminCriarProjeto_(pessoa, dados, cfg) {
+  exigirAdmin_(pessoa);
+  var codigo = String(dados.codigo || '').trim().toUpperCase();
+  if (!/^[A-Z0-9_]{2,20}$/.test(codigo)) throw erroApi_('DADOS_INVALIDOS', 'Código do projeto: de 2 a 20 letras, números ou _ (ex.: OFICIAIS).');
+  if (!String(dados.nome || '').trim()) throw erroApi_('DADOS_INVALIDOS', 'Informe o nome do projeto.');
+  if (listarProjetosDoHub_(cfg).some(function (p) { return p.codigo === codigo; })) throw erroApi_('DADOS_INVALIDOS', 'Já existe um projeto com o código ' + codigo + '.');
+  var url = criarPlanilhaDeProjeto(codigo, String(dados.nome).trim(), String(dados.publico || '').trim(), String(dados.responsavel || '').trim());
+  registrarLogHub_(cfg, pessoa.email, 'PROJETO_CRIADO', codigo, url);
+  return { codigo: codigo, planilha: url };
 }

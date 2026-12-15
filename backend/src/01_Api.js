@@ -37,12 +37,15 @@ function acoes_() {
     'admin.painel': acaoAdminPainel_,
     'admin.manutencao': acaoAdminManutencao_,
     'admin.decidirAcesso': acaoAdminDecidirAcesso_,
+    'admin.criarProjeto': acaoAdminCriarProjeto_,
   };
 }
 
 /** Executa uma ação e devolve o objeto de resposta (nunca lança erro). */
 function executarPedido_(pedido) {
   try {
+    // A instalação roda antes de existir a planilha do HUB (veja 09_Instalacao.js).
+    if (pedido && pedido.acao === 'instalacao.instalar') return { ok: true, dados: acaoInstalar_() };
     var funcao = acoes_()[pedido && pedido.acao];
     if (!funcao) throw erroApi_('ACAO_DESCONHECIDA', 'Ação desconhecida: ' + (pedido && pedido.acao));
     var cfg = config_();
@@ -68,17 +71,17 @@ function doPost(e) {
 
 function doGet(e) {
   var parametros = (e && e.parameter) || {};
-  var props = PropertiesService.getScriptProperties().getProperties();
+  var ambiente = ambienteAtual_();
 
   if (parametros.status) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, servico: 'COPLAN HUB', ambiente: props.AMBIENTE || '(não configurado)' }))
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, servico: 'COPLAN HUB', ambiente: ambiente }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
   var tela = String(parametros.tela || '').replace(/[^A-Za-z0-9/_-]/g, '');
   var pagina = HtmlService.createTemplateFromFile('Pagina');
   pagina.dadosIniciais = JSON.stringify({
-    ambiente: props.AMBIENTE || 'PRODUCAO',
+    ambiente: ambiente,
     tela: tela,
     incorporado: parametros.incorporado === '1',
   });

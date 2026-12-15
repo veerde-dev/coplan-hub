@@ -9,7 +9,7 @@
  * o teste grava como se fosse você, de 150 abas ao mesmo tempo.
  *
  * Antes de rodar:
- *   - propriedade AMBIENTE = HOMOLOGACAO
+ *   - estar no ambiente de HOMOLOGAÇÃO
  *   - propriedade URL_DA_API = o endereço /exec da implantação de homologação
  *   - o projeto CODIGO_DE_TESTE precisa ter pelo menos QUANTIDADE processos na aba PROCESSOS
  *   - você precisa estar ATIVO e ADMIN na aba PESSOAS do HUB de homologação

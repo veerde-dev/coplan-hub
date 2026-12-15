@@ -17,6 +17,7 @@ import { irPara } from '../nucleo/roteador.js';
 const MENSAGENS_DE_ERRO = {
   NAO_CADASTRADO: 'O seu acesso ainda não foi liberado. O pedido foi enviado aos administradores do COPLAN HUB.',
   DOMINIO_NAO_PERMITIDO: 'Use a sua conta institucional @' + CONFIG.dominioInstitucional + '. Contas de fora do tribunal não entram no COPLAN HUB.',
+  NAO_INSTALADO: 'O COPLAN HUB ainda não foi instalado neste ambiente. Só a conta dona do sistema pode instalar.',
   NAO_IDENTIFICADO: 'Não foi possível identificar a sua conta. Abra o COPLAN HUB logado na conta @' + CONFIG.dominioInstitucional + '.',
 };
 
@@ -66,7 +67,22 @@ export async function telaEntrada(raiz) {
       irPara(CONFIG.telaInicial ? '/' + CONFIG.telaInicial : '/inicio');
     } catch (erro) {
       encerrarSessao();
-      desenhar(mensagem, html`<div class="faixa faixa--erro">${MENSAGENS_DE_ERRO[erro.codigo] || 'Não foi possível entrar: ' + erro.message}</div>`);
+      desenhar(mensagem, html`
+        <div class="faixa faixa--erro">${MENSAGENS_DE_ERRO[erro.codigo] || 'Não foi possível entrar: ' + erro.message}</div>
+        ${erro.codigo === 'NAO_INSTALADO' ? html`<button class="botao botao--largo" type="button" id="instalar">Instalar o COPLAN HUB neste ambiente</button>` : ''}`);
+      const botao = mensagem.querySelector('#instalar');
+      if (botao) botao.addEventListener('click', instalar);
+    }
+  }
+
+  /** Primeira abertura de um ambiente novo: cria a planilha do HUB (só a conta dona consegue). */
+  async function instalar() {
+    desenhar(mensagem, html`<p class="pagina__subtitulo" style="text-align:center">Instalando: criando a planilha do HUB e cadastrando você como administrador(a)…</p>`);
+    try {
+      await chamar('instalacao.instalar');
+      conferirAcesso(null);
+    } catch (erro) {
+      desenhar(mensagem, html`<div class="faixa faixa--erro">Não foi possível instalar: ${erro.message}</div>`);
     }
   }
 

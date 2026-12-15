@@ -66,6 +66,26 @@ console.log('\nIdentificação pela conta Google e cadastro');
   confere('não-admin não acessa admin.painel', amb.chamar('admin.painel', 'tok-ana', {}).erro.codigo === 'SEM_PERMISSAO');
 }
 
+console.log('\nInstalação pelo navegador');
+{
+  const { criarAmbiente } = require('./simulador-apps-script');
+  const amb = criarAmbiente({ emailDono: 'dono@tjma.jus.br' });
+  amb.registrarToken('dono', 'dono@tjma.jus.br');
+  amb.registrarToken('outra', 'outra.pessoa@tjma.jus.br');
+  confere('ambiente novo -> NAO_INSTALADO', amb.chamar('sessao.iniciar', 'dono', {}).erro.codigo === 'NAO_INSTALADO');
+  confere('só a dona instala', amb.chamar('instalacao.instalar', 'outra', {}).erro.codigo === 'SEM_PERMISSAO');
+  const r = amb.chamar('instalacao.instalar', 'dono', {});
+  confere('dona instala', r.ok && r.dados.instalado, r);
+  confere('instalar de novo não recria', amb.chamar('instalacao.instalar', 'dono', {}).dados.jaInstalado === true);
+  const s = amb.chamar('sessao.iniciar', 'dono', {});
+  confere('depois de instalar, a dona entra como admin', s.ok && s.dados.pessoa.admin === true, s);
+  const c = amb.chamar('admin.criarProjeto', 'dono', { codigo: 'oficiais', nome: 'Oficiais de justiça', publico: 'Centrais', responsavel: 'Coord.' });
+  confere('admin cria projeto pelo navegador', c.ok && c.dados.codigo === 'OFICIAIS', c);
+  confere('projeto criado aparece como EM_PREPARACAO', amb.chamar('admin.painel', 'dono', {}).dados.projetos.some((p) => p.codigo === 'OFICIAIS' && p.situacao === 'EM_PREPARACAO'));
+  confere('código repetido é recusado', amb.chamar('admin.criarProjeto', 'dono', { codigo: 'OFICIAIS', nome: 'X' }).erro.codigo === 'DADOS_INVALIDOS');
+  confere('não-admin não cria projeto', amb.chamar('admin.criarProjeto', 'outra', { codigo: 'ZZ', nome: 'Z' }).ok === false);
+}
+
 console.log('\nPágina (doGet)');
 {
   const { amb } = montarCenario();

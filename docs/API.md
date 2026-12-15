@@ -19,6 +19,7 @@ Resposta:
 
 | Código | Significado | O que o site faz |
 |---|---|---|
+| `NAO_INSTALADO` | o ambiente ainda não tem a planilha do HUB | a conta dona vê o botão **Instalar** |
 | `NAO_IDENTIFICADO` | o Google não informou a conta (ex.: página aberta fora do domínio) | mostra a mensagem na entrada |
 | `NAO_CADASTRADO` | pessoa sem acesso liberado (o pedido é criado) | mostra a mensagem na entrada |
 | `DOMINIO_NAO_PERMITIDO` | conta de fora do @tjma.jus.br | mostra a mensagem na entrada |
@@ -80,6 +81,12 @@ Saída: `{ projetos: [{ codigo, nome, situacao, mensagem, responsavel, pessoas, 
 
 ### `admin.manutencao` (administradores)
 Entrada: `{ projeto, situacao: "ATIVO" | "SOMENTE_LEITURA" | "BLOQUEADO" | "EM_PREPARACAO", mensagem? }`.
+
+### `instalacao.instalar` (só a conta dona do sistema)
+Cria a planilha do HUB, cadastra a dona como administradora e agenda os resumos. Roda antes de existir a planilha. Saída: `{ instalado, planilha }` ou `{ jaInstalado: true }`.
+
+### `admin.criarProjeto` (administradores)
+Entrada: `{ codigo, nome, publico?, responsavel? }`. Cria a planilha do projeto com as abas de configuração e registra no HUB como `EM_PREPARACAO`. Saída: `{ codigo, planilha }`.
 
 ### `admin.decidirAcesso` (administradores)
 Entrada: `{ email, aprovar: true | false }`.

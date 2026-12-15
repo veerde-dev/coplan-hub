@@ -6,9 +6,9 @@
  * código serve para homologação e produção: cada implantação tem as suas
  * propriedades.
  *
- * Propriedades obrigatórias:
- *   AMBIENTE ............. HOMOLOGACAO ou PRODUCAO
- *   ID_PLANILHA_HUB ...... ID da planilha do HUB (rode instalarHub() para criar)
+ * Propriedades (criadas sozinhas na instalação pelo navegador):
+ *   ID_PLANILHA_HUB ...... ID da planilha do HUB
+ *   AMBIENTE ............. opcional: HOMOLOGACAO ou PRODUCAO (o Publicador já informa)
  *
  * Propriedades opcionais:
  *   DOMINIO_INSTITUCIONAL  padrão: tjma.jus.br
@@ -22,14 +22,25 @@ var CONFIG_PADRAO = {
   CACHE_CONFIG_SEG: 300,           // por quanto tempo a configuração de um projeto fica em cache
 };
 
+/**
+ * HOMOLOGACAO ou PRODUCAO. Vem da propriedade AMBIENTE, se existir; senão,
+ * do arquivo 00_Ambiente que o Publicador acrescenta ao enviar o pacote.
+ */
+function ambienteAtual_() {
+  var propriedade = PropertiesService.getScriptProperties().getProperty('AMBIENTE');
+  if (propriedade) return propriedade;
+  return typeof AMBIENTE_DO_PACOTE !== 'undefined' ? AMBIENTE_DO_PACOTE : 'HOMOLOGACAO';
+}
+
 function config_() {
   var props = PropertiesService.getScriptProperties().getProperties();
   var cfg = {};
   Object.keys(CONFIG_PADRAO).forEach(function (k) { cfg[k] = CONFIG_PADRAO[k]; });
   Object.keys(props).forEach(function (k) { cfg[k] = props[k]; });
-  ['AMBIENTE', 'ID_PLANILHA_HUB'].forEach(function (k) {
-    if (!cfg[k]) throw erroApi_('CONFIGURACAO', 'Falta a propriedade do script ' + k + '. Veja docs/PUBLICACAO.md.');
-  });
+  cfg.AMBIENTE = ambienteAtual_();
+  if (!cfg.ID_PLANILHA_HUB) {
+    throw erroApi_('NAO_INSTALADO', 'O COPLAN HUB ainda não foi instalado neste ambiente.');
+  }
   return cfg;
 }
 
